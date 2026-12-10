@@ -1,0 +1,4 @@
+[ 1185003ms] [INFO] [2026-12-09T18:53:28.151Z] Information: Normalizing '_blazor' to 'http://127.0.0.1:5221/_blazor'. @ http://127.0.0.1:5221/_framework/blazor.web.69gtqladhm.js:1
+[ 1185093ms] [INFO] [2026-12-09T18:53:28.244Z] Information: WebSocket connected to ws://127.0.0.1:5221/_blazor?id=m2qwylUtgSA_HMxCZO2htw. @ http://127.0.0.1:5221/_framework/blazor.web.69gtqladhm.js:1
+[ 1882624ms] [INFO] [2026-12-09T19:05:05.775Z] Information: Normalizing '_blazor' to 'http://127.0.0.1:5221/_blazor'. @ http://127.0.0.1:5221/_framework/blazor.web.69gtqladhm.js:1
+[ 1882644ms] [INFO] [2026-12-09T19:05:05.795Z] Information: WebSocket connected to ws://127.0.0.1:5221/_blazor?id=nliwVb3KVzCiOFsxMw7lQg. @ http://127.0.0.1:5221/_framework/blazor.web.69gtqladhm.js:1

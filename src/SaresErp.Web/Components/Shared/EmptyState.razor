@@ -1,0 +1,16 @@
+<div class="empty-state">
+    <span class="empty-symbol">↗</span>
+    <strong>@Title</strong>
+    <p>@Description</p>
+    @if (!string.IsNullOrWhiteSpace(Link))
+    {
+        <NavLink href="@Link" class="text-link">@LinkLabel <span>→</span></NavLink>
+    }
+</div>
+
+@code {
+    [Parameter] public string Title { get; set; } = "";
+    [Parameter] public string Description { get; set; } = "";
+    [Parameter] public string? Link { get; set; }
+    [Parameter] public string? LinkLabel { get; set; }
+}

@@ -1,0 +1,182 @@
+﻿@page "/Account/Register"
+
+@using System.ComponentModel.DataAnnotations
+@using System.Text
+@using System.Text.Encodings.Web
+@using Microsoft.AspNetCore.Identity
+@using Microsoft.EntityFrameworkCore
+@using Microsoft.AspNetCore.WebUtilities
+@using SaresErp.Data
+
+@inject UserManager<ApplicationUser> UserManager
+@inject IUserStore<ApplicationUser> UserStore
+@inject SignInManager<ApplicationUser> SignInManager
+@inject ApplicationDbContext DbContext
+@inject IEmailSender<ApplicationUser> EmailSender
+@inject ILogger<Register> Logger
+@inject NavigationManager NavigationManager
+@inject IdentityRedirectManager RedirectManager
+
+<PageTitle>Configurar empresa · SARES-ERP</PageTitle>
+
+<div class="auth-card">
+    <a class="auth-brand" href="/"><span class="brand-mark">S</span><strong>SARES-ERP</strong></a>
+    <div class="auth-eyebrow">PRIMEIRA CONFIGURAÇÃO</div>
+    <h1>Comece pela sua empresa.</h1>
+    <p class="auth-intro">Crie o espaço de trabalho e a conta de administração. Não são carregados dados fictícios nem um plano de contas predefinido.</p>
+    @if (RegistrationClosed)
+    {
+        <div class="form-alert">A configuração inicial já foi concluída. A criação de utilizadores deve ser feita por um administrador autenticado.</div>
+        <a class="primary-button auth-submit" href="/Account/Login">Ir para iniciar sessão</a>
+    }
+    else
+    {
+        <StatusMessage Message="@Message" />
+        <EditForm Model="Input" method="post" OnValidSubmit="RegisterUser" FormName="register">
+            <DataAnnotationsValidator />
+            <ValidationSummary class="validation-summary" role="alert" />
+            <label class="field-label" for="CompanyName">Nome da empresa</label>
+            <InputText @bind-Value="Input.CompanyName" id="CompanyName" class="text-input" autocomplete="organization" aria-required="true" placeholder="Ex.: Empresa de transporte" />
+            <ValidationMessage For="() => Input.CompanyName" class="field-error" />
+            <label class="field-label" for="TaxNumber">NIF <span class="optional">opcional</span></label>
+            <InputText @bind-Value="Input.TaxNumber" id="TaxNumber" class="text-input" autocomplete="off" placeholder="N.º de identificação fiscal" />
+            <div class="form-divider"><span>Acesso de administração</span></div>
+            <label class="field-label" for="Input.Email">E-mail profissional</label>
+            <InputText @bind-Value="Input.Email" id="Input.Email" class="text-input" autocomplete="username" aria-required="true" placeholder="nome@empresa.ao" />
+            <ValidationMessage For="() => Input.Email" class="field-error" />
+            <label class="field-label" for="Input.Password">Palavra-passe</label>
+            <InputText type="password" @bind-Value="Input.Password" id="Input.Password" class="text-input" autocomplete="new-password" aria-required="true" placeholder="Mínimo de 6 caracteres" />
+            <ValidationMessage For="() => Input.Password" class="field-error" />
+            <label class="field-label" for="Input.ConfirmPassword">Confirmar palavra-passe</label>
+            <InputText type="password" @bind-Value="Input.ConfirmPassword" id="Input.ConfirmPassword" class="text-input" autocomplete="new-password" aria-required="true" placeholder="Repita a palavra-passe" />
+            <ValidationMessage For="() => Input.ConfirmPassword" class="field-error" />
+            <div class="form-divider"><span>Contabilidade <span class="optional">pode configurar depois</span></span></div>
+            <p class="auth-hint">Introduza referências do seu próprio plano de contas. O SARES-ERP não pré-carrega códigos contabilísticos ou fiscais.</p>
+            <div class="form-grid">
+                <div><label class="field-label" for="ReceivablesAccount">Conta de clientes</label><InputText @bind-Value="Input.ReceivablesAccount" id="ReceivablesAccount" class="text-input" /></div>
+                <div><label class="field-label" for="RevenueAccount">Conta de proveitos</label><InputText @bind-Value="Input.RevenueAccount" id="RevenueAccount" class="text-input" /></div>
+            </div>
+            <div><label class="field-label" for="CashAccount">Conta de tesouraria</label><InputText @bind-Value="Input.CashAccount" id="CashAccount" class="text-input" /></div>
+            <button type="submit" class="primary-button auth-submit">Criar espaço de trabalho <span>→</span></button>
+        </EditForm>
+    }
+    <p class="auth-footnote">Já tem conta? <a href="Account/Login">Iniciar sessão</a></p>
+</div>
+
+@code {
+    private IEnumerable<IdentityError>? identityErrors;
+
+    [SupplyParameterFromForm]
+    private InputModel Input { get; set; } = default!;
+
+    [SupplyParameterFromQuery]
+    private string? ReturnUrl { get; set; }
+
+    private string? Message => identityErrors is null ? null : $"Error: {string.Join(", ", identityErrors.Select(error => error.Description))}";
+
+    private bool RegistrationClosed { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        Input ??= new();
+        RegistrationClosed = await DbContext.Companies.AnyAsync();
+    }
+
+    public async Task RegisterUser(EditContext editContext)
+    {
+        if (await DbContext.Companies.AnyAsync())
+        {
+            RegistrationClosed = true;
+            identityErrors = [new IdentityError { Description = "A configuração inicial já foi concluída." }];
+            return;
+        }
+
+        var company = new Company
+        {
+            Name = Input.CompanyName.Trim(),
+            TaxNumber = string.IsNullOrWhiteSpace(Input.TaxNumber) ? null : Input.TaxNumber.Trim(),
+            ReceivablesAccount = NormalizeAccount(Input.ReceivablesAccount),
+            RevenueAccount = NormalizeAccount(Input.RevenueAccount),
+            CashAccount = NormalizeAccount(Input.CashAccount)
+        };
+        DbContext.Companies.Add(company);
+        var user = CreateUser();
+
+        await UserStore.SetUserNameAsync(user, Input.Email, CancellationToken.None);
+        var emailStore = GetEmailStore();
+        await emailStore.SetEmailAsync(user, Input.Email, CancellationToken.None);
+        user.CompanyId = company.Id;
+        user.IsCompanyOwner = true;
+        var result = await UserManager.CreateAsync(user, Input.Password);
+
+        if (!result.Succeeded)
+        {
+            DbContext.Entry(company).State = EntityState.Detached;
+            identityErrors = result.Errors;
+            return;
+        }
+
+        Logger.LogInformation("User created a new account with password.");
+        await SignInManager.SignInAsync(user, isPersistent: false);
+        RedirectManager.RedirectTo(ReturnUrl);
+    }
+
+    private ApplicationUser CreateUser()
+    {
+        try
+        {
+            return Activator.CreateInstance<ApplicationUser>();
+        }
+        catch
+        {
+            throw new InvalidOperationException($"Can't create an instance of '{nameof(ApplicationUser)}'. " +
+                $"Ensure that '{nameof(ApplicationUser)}' is not an abstract class and has a parameterless constructor.");
+        }
+    }
+
+    private IUserEmailStore<ApplicationUser> GetEmailStore()
+    {
+        if (!UserManager.SupportsUserEmail)
+        {
+            throw new NotSupportedException("The default UI requires a user store with email support.");
+        }
+        return (IUserEmailStore<ApplicationUser>)UserStore;
+    }
+
+    private sealed class InputModel
+    {
+        [Required]
+        [StringLength(200)]
+        public string CompanyName { get; set; } = "";
+
+        [StringLength(40)]
+        public string? TaxNumber { get; set; }
+
+        [Required]
+        [EmailAddress]
+        [Display(Name = "Email")]
+        public string Email { get; set; } = "";
+
+        [Required]
+        [StringLength(100, ErrorMessage = "The {0} must be at least {2} and at max {1} characters long.", MinimumLength = 6)]
+        [DataType(DataType.Password)]
+        [Display(Name = "Password")]
+        public string Password { get; set; } = "";
+
+        [DataType(DataType.Password)]
+        [Display(Name = "Confirm password")]
+        [Compare("Password", ErrorMessage = "The password and confirmation password do not match.")]
+        public string ConfirmPassword { get; set; } = "";
+
+        [StringLength(100)]
+        public string? ReceivablesAccount { get; set; }
+
+        [StringLength(100)]
+        public string? RevenueAccount { get; set; }
+
+        [StringLength(100)]
+        public string? CashAccount { get; set; }
+    }
+
+    private static string? NormalizeAccount(string? account) => string.IsNullOrWhiteSpace(account) ? null : account.Trim();
+}

@@ -1,0 +1,190 @@
+- generic [ref=f20e132]:
+  - complementary [ref=f20e133]:
+    - link "S SARES ERP · LOGÍSTICA" [ref=f20e134] [cursor=pointer]:
+      - /url: /
+      - generic [ref=f20e135]: S
+      - generic [ref=f20e136]:
+        - strong [ref=f20e137]: SARES
+        - generic [ref=f20e138]: ERP · LOGÍSTICA
+    - generic [ref=f20e139]: ESPAÇO DE TRABALHO
+    - navigation "Navegação principal" [ref=f20e140]:
+      - link "⌂ Painel geral" [ref=f20e141] [cursor=pointer]:
+        - /url: /
+        - generic [ref=f20e142]: ⌂
+        - generic [ref=f20e143]: Painel geral
+      - generic [ref=f20e144]: OPERAÇÕES
+      - link "↗ Transportes 0" [ref=f20e145] [cursor=pointer]:
+        - /url: /workspace/transportes
+        - generic [ref=f20e146]: ↗
+        - generic [ref=f20e147]: Transportes
+        - generic [ref=f20e148]: "0"
+      - link "⌁ Rotas e tarifas" [ref=f20e149] [cursor=pointer]:
+        - /url: /workspace/rotas
+        - generic [ref=f20e150]: ⌁
+        - generic [ref=f20e151]: Rotas e tarifas
+      - link "▤ Resumo motorista" [ref=f20e152] [cursor=pointer]:
+        - /url: /workspace/resumo-motoristas
+        - generic [ref=f20e153]: ▤
+        - generic [ref=f20e154]: Resumo motorista
+      - link "◇ Liquidações TRP" [ref=f20e155] [cursor=pointer]:
+        - /url: /workspace/liquidacoes
+        - generic [ref=f20e156]: ◇
+        - generic [ref=f20e157]: Liquidações TRP
+      - link "▱ Frota" [ref=f20e158] [cursor=pointer]:
+        - /url: /workspace/frota
+        - generic [ref=f20e159]: ▱
+        - generic [ref=f20e160]: Frota
+      - link "▦ Armazém" [ref=f20e161] [cursor=pointer]:
+        - /url: /workspace/armazem
+        - generic [ref=f20e162]: ▦
+        - generic [ref=f20e163]: Armazém
+      - link "⚙ Manutenção" [ref=f20e164] [cursor=pointer]:
+        - /url: /workspace/manutencao
+        - generic [ref=f20e165]: ⚙
+        - generic [ref=f20e166]: Manutenção
+      - link "◉ Combustível" [ref=f20e167] [cursor=pointer]:
+        - /url: /workspace/combustivel
+        - generic [ref=f20e168]: ◉
+        - generic [ref=f20e169]: Combustível
+      - generic [ref=f20e170]: EMPRESA
+      - link "◌ Clientes" [ref=f20e171] [cursor=pointer]:
+        - /url: /workspace/crm
+        - generic [ref=f20e172]: ◌
+        - generic [ref=f20e173]: Clientes
+      - link "♙ Recursos humanos" [ref=f20e174] [cursor=pointer]:
+        - /url: /workspace/rh
+        - generic [ref=f20e175]: ♙
+        - generic [ref=f20e176]: Recursos humanos
+      - link "⌑ Compras" [ref=f20e177] [cursor=pointer]:
+        - /url: /workspace/compras
+        - generic [ref=f20e178]: ⌑
+        - generic [ref=f20e179]: Compras
+      - link "◇ Finanças" [ref=f20e180] [cursor=pointer]:
+        - /url: /workspace/financas
+        - generic [ref=f20e181]: ◇
+        - generic [ref=f20e182]: Finanças
+      - link "≋ Contabilidade" [ref=f20e183] [cursor=pointer]:
+        - /url: /workspace/contabilidade
+        - generic [ref=f20e184]: ≋
+        - generic [ref=f20e185]: Contabilidade
+      - link "▤ Documentos" [ref=f20e186] [cursor=pointer]:
+        - /url: /workspace/documentos
+        - generic [ref=f20e187]: ▤
+        - generic [ref=f20e188]: Documentos
+      - link "! Alertas de validade 0" [ref=f20e189] [cursor=pointer]:
+        - /url: /workspace/alertas
+        - generic [ref=f20e190]: "!"
+        - generic [ref=f20e191]: Alertas de validade
+        - generic [ref=f20e192]: "0"
+      - generic [ref=f20e193]: ADMINISTRAÇÃO
+      - link "◷ Histórico de actividade" [ref=f20e194] [cursor=pointer]:
+        - /url: /workspace/auditoria
+        - generic [ref=f20e195]: ◷
+        - generic [ref=f20e196]: Histórico de actividade
+      - link "♙ Utilizadores" [ref=f20e197] [cursor=pointer]:
+        - /url: /workspace/utilizadores
+        - generic [ref=f20e198]: ♙
+        - generic [ref=f20e199]: Utilizadores
+    - generic [ref=f20e200]:
+      - generic [ref=f20e203]:
+        - strong [ref=f20e204]: Sistema operacional
+        - generic [ref=f20e205]: Dados protegidos por empresa
+      - generic [ref=f20e206]:
+        - generic [ref=f20e207]: A
+        - generic [ref=f20e208]:
+          - strong [ref=f20e209]: admin@exemple.test
+          - generic [ref=f20e210]: Utilizador autenticado
+        - button "Terminar sessão" [ref=f20e212] [cursor=pointer]: ↪
+  - main [ref=f20e213]:
+    - generic [ref=f20e214]:
+      - generic [ref=f20e215]:
+        - generic [ref=f20e216]: Empresa
+        - generic [ref=f20e217]: /
+        - strong [ref=f20e218]: SARES-ERP
+      - generic [ref=f20e219]:
+        - generic [ref=f20e220]: quarta-feira, 9 dezembro 2026
+        - link "A" [ref=f20e222] [cursor=pointer]:
+          - /url: Account/Manage
+    - generic [ref=f20e224]:
+      - generic [ref=f20e225]:
+        - generic [ref=f20e226]:
+          - generic [ref=f20e227]:
+            - generic [ref=f20e228]: SARES-ERP
+            - generic [ref=f20e229]: /
+            - text: OPERAÇÕES
+          - heading "Combustível" [level=1] [ref=f20e230]
+          - paragraph [ref=f20e231]: Abastecimentos ligados à viatura, ao motorista quando aplicável e aos custos.
+        - generic [ref=f20e232]:
+          - button "Despesa prestador ＋" [active] [ref=f20e233] [cursor=pointer]:
+            - text: Despesa prestador
+            - generic [ref=f20e234]: ＋
+          - button "Registar abastecimento ＋" [ref=f20e235] [cursor=pointer]:
+            - text: Registar abastecimento
+            - generic [ref=f20e236]: ＋
+      - generic [ref=f20e237]:
+        - generic [ref=f20e238]:
+          - generic [ref=f20e239]: ⌕
+          - textbox "Pesquisar registos" [ref=f20e240]:
+            - /placeholder: Pesquisar nesta área…
+        - generic [ref=f20e241]: 0 registo(s)
+      - generic [ref=f20e243]:
+        - generic [ref=f20e244]:
+          - generic [ref=f20e245]:
+            - text: CUSTOS OPERACIONAIS
+            - heading "Abastecimentos" [level=2] [ref=f20e246]
+          - generic [ref=f20e247]: REGISTO MANUAL · SEM TELEMETRIA
+        - generic [ref=f20e248]:
+          - generic [ref=f20e249]: ↗
+          - strong [ref=f20e250]: Sem abastecimentos registados
+          - paragraph [ref=f20e251]: Registe a quantidade, o custo e, quando existir, a quilometragem para calcular o consumo sem assumir valores em falta como zero.
+      - generic [ref=f20e252]:
+        - generic [ref=f20e253]:
+          - generic [ref=f20e254]:
+            - text: ADIANTAMENTOS E CUSTOS
+            - heading "Despesas associadas a prestadores" [level=2] [ref=f20e255]
+          - generic [ref=f20e256]: 0 registo(s)
+        - generic [ref=f20e257]: Registe alimentação, portagens, avarias, gasosas ou multas associadas a um prestador. Só a alimentação é abatida automaticamente na liquidação.
+      - dialog "Registar despesa de prestador" [ref=f20e263]:
+        - generic [ref=f20e264]:
+          - generic [ref=f20e265]:
+            - text: SARES-ERP
+            - heading "Registar despesa de prestador" [level=2] [ref=f20e266]
+          - button "Fechar" [ref=f20e267] [cursor=pointer]: ×
+        - generic [ref=f20e268]:
+          - generic [ref=f20e269]:
+            - generic [ref=f20e270]:
+              - generic [ref=f20e271]: Prestador
+              - combobox [ref=f20e272]:
+                - option "Seleccionar prestador" [selected]
+            - generic [ref=f20e273]:
+              - generic [ref=f20e274]: Data
+              - textbox [ref=f20e275]: 2026-12-09
+            - generic [ref=f20e276]:
+              - generic [ref=f20e277]: Categoria
+              - combobox [ref=f20e278]:
+                - option "Alimentação" [selected]
+                - option "Portagens"
+                - option "Avarias"
+                - option "Gasosas"
+                - option "Multas"
+                - option "Outras"
+            - generic [ref=f20e279]:
+              - generic [ref=f20e280]: Valor (Kz)
+              - spinbutton [ref=f20e281]: "0"
+            - generic [ref=f20e282]:
+              - generic [ref=f20e283]: Viatura opcional
+              - combobox [ref=f20e284]:
+                - option "Não indicada" [selected]
+                - option "LD-TEST-001"
+            - generic [ref=f20e285]:
+              - generic [ref=f20e286]: Descrição / comprovativo
+              - textbox [ref=f20e287]
+          - paragraph [ref=f20e288]: Alimentação é abatida automaticamente uma única vez na liquidação do período. As outras categorias ficam registadas como custos da empresa e não reduzem o pagamento ao prestador.
+          - generic [ref=f20e289]:
+            - button "Cancelar" [ref=f20e290] [cursor=pointer]
+            - button "Guardar registo →" [disabled] [ref=f20e291]:
+              - text: Guardar registo
+              - generic [ref=f20e292]: →
+    - generic [ref=f20e258]:
+      - generic [ref=f20e259]: SARES-ERP · Plataforma integrada de gestão
+      - generic [ref=f20e260]: Angola 2026

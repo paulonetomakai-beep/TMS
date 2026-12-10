@@ -1,0 +1,1704 @@
+@page "/workspace/{Module}"
+@attribute [Authorize]
+@inject ErpService ErpService
+@inject IJSRuntime JS
+
+<PageTitle>@PageTitle · SARES-ERP</PageTitle>
+
+@if (AccessDenied)
+{
+    <div class="page-heading workspace-heading"><div><div class="eyebrow">ADMINISTRAÇÃO</div><h1>Utilizadores</h1><p class="page-subtitle">A gestão de contas está reservada à administração da empresa.</p></div></div>
+    <section class="panel workspace-panel"><div class="panel-heading"><div><span class="section-kicker">ACESSO EMPRESARIAL</span><h2>Acesso restrito</h2></div></div><p class="panel-description">Apenas a conta proprietária da empresa pode consultar os utilizadores.</p></section>
+}
+else if (Snapshot is null)
+{
+    <div class="page-loading"><span class="loading-mark">S</span><span>A carregar os registos da empresa…</span></div>
+}
+else
+{
+    <div class="page-heading workspace-heading">
+        <div>
+            <div class="eyebrow"><span class="crumb-link">SARES-ERP</span><span class="crumb-separator">/</span> @SectionLabel</div>
+            <h1>@PageTitle</h1>
+            <p class="page-subtitle">@PageDescription</p>
+        </div>
+        @if (CanCreate)
+        {
+            <div class="heading-actions">
+                @if (ModuleKey == "rh") { <button type="button" class="secondary-button" @onclick="OpenNewDriver">Novo motorista <span>＋</span></button> }
+                @if (ModuleKey == "combustivel") { <button type="button" class="secondary-button" @onclick="OpenDriverExpense">Despesa prestador <span>＋</span></button> }
+                <button type="button" class="primary-button" @onclick="OpenCreateForm">@CreateLabel <span>＋</span></button>
+            </div>
+        }
+    </div>
+
+    @if (!string.IsNullOrWhiteSpace(Error))
+    {
+        <div class="form-alert workspace-alert" role="alert"><span>!</span><div>@Error</div><button type="button" @onclick="() => Error = null" aria-label="Fechar">×</button></div>
+    }
+
+    @if (ModuleKey != "auditoria" && ModuleKey != "utilizadores")
+    {
+        <div class="workspace-toolbar">
+            <div class="search-control"><span>⌕</span><input aria-label="Pesquisar registos" placeholder="Pesquisar nesta área…" @bind="Search" @bind:event="oninput" /></div>
+            <div class="toolbar-count"><span class="live-indicator"></span> @RecordCount registo(s)</div>
+        </div>
+    }
+
+    @if (IsSpecializedDashboard)
+    {
+        <div class="metric-grid">
+            @foreach (var kpi in SpecializedDashboard?.Kpis ?? [])
+            {
+                <article class="metric-card"><div class="metric-head"><span>@kpi.Label</span><span class="metric-icon icon-blue">▤</span></div><div class="metric-value @(kpi.Value.Contains("Kz") ? "metric-money" : "")">@kpi.Value</div><div class="metric-foot">@kpi.Detail</div></article>
+            }
+        </div>
+        <section class="panel workspace-panel">
+            <div class="panel-heading"><div><span class="section-kicker">PONTOS DE ATENÇÃO</span><h2>Indicadores locais</h2></div><span class="panel-period">DADOS DA EMPRESA</span></div>
+            @if (SpecializedDashboard?.AttentionItems.Count == 0)
+            {
+                <div class="panel-empty-line">Não existem alertas locais para o período apresentado.</div>
+            }
+            else
+            {
+                <ul class="attention-list">@foreach (var item in SpecializedDashboard?.AttentionItems ?? []) { <li>@item</li> }</ul>
+            }
+        </section>
+    }
+    else if (ModuleKey == "crm")
+    {
+        <section class="panel workspace-panel">
+            <div class="panel-heading"><div><span class="section-kicker">RELAÇÃO COMERCIAL</span><h2>Clientes</h2></div><span class="panel-period">CADASTRO PARTILHADO</span></div>
+            @if (!Snapshot.Customers.Any()) { <EmptyState Title="Ainda não há clientes" Description="Cadastre um cliente uma única vez. O mesmo registo será usado nos pedidos de transporte e nas contas a receber." /> }
+            else
+            {
+                <div class="table-wrap"><table class="data-table"><thead><tr><th>CLIENTE</th><th>NIF</th><th>CONTACTO</th><th>E-MAIL</th><th>REGISTADO</th></tr></thead><tbody>
+                @foreach (var customer in Snapshot.Customers.Where(x => Matches(x.Name, x.TaxNumber, x.Email, x.Phone)))
+                {
+                    <tr><td><strong class="table-strong">@customer.Name</strong></td><td>@Dash(customer.TaxNumber)</td><td>@Dash(customer.Phone)</td><td>@Dash(customer.Email)</td><td>@Date(customer.CreatedAt)</td></tr>
+                }
+                </tbody></table></div>
+            }
+        </section>
+    }
+    else if (ModuleKey == "transportes")
+    {
+        <section class="panel workspace-panel">
+            <div class="panel-heading"><div><span class="section-kicker">CICLO DO FRETE</span><h2>Pedidos e execução</h2></div><span class="panel-period">CRM · FROTA · RH</span></div>
+            @if (!Snapshot.Customers.Any())
+            {
+                <EmptyState Title="Comece pelo cadastro de clientes" Description="Os pedidos de transporte usam o cadastro partilhado de clientes, sem duplicação entre módulos." Link="/workspace/crm" LinkLabel="Abrir clientes" />
+            }
+            else if (!Snapshot.Freights.Any()) { <EmptyState Title="Sem pedidos de transporte" Description="Registe uma solicitação para iniciar o planeamento de uma viagem." /> }
+            else
+            {
+                <div class="table-wrap"><table class="data-table"><thead><tr><th>FRETE / CLIENTE</th><th>ORIGEM → DESTINO</th><th>RECURSOS</th><th>ESTADO</th><th class="align-right">VALOR</th><th></th></tr></thead><tbody>
+                @foreach (var freight in Snapshot.Freights.Where(x => Matches(x.Reference, x.Origin, x.Destination, x.CargoDescription, CustomerName(x.CustomerId))))
+                {
+                    <tr>
+                        <td><strong class="table-strong">@freight.Reference</strong><small class="table-secondary">@CustomerName(freight.CustomerId)</small></td>
+                        <td>@freight.Origin <span class="route-arrow">→</span> @freight.Destination<small class="table-secondary">@freight.CargoDescription</small></td>
+                        <td>@(VehicleName(freight.VehicleId) ?? "Por atribuir")<small class="table-secondary">@(DriverName(freight.DriverId) ?? "Sem motorista")</small></td>
+                        <td><span class="@StatusClass(freight.Status)">@freight.Status</span></td>
+                        <td class="align-right">@Money(freight.Revenue)</td>
+                        <td class="actions-cell">
+                            @if (freight.Status == "Solicitado" && Snapshot.Vehicles.Any(x => x.IsOperational && !x.InMaintenance) && Snapshot.Drivers.Any(x => x.IsAvailable))
+                            { <button class="small-action" @onclick="() => OpenPlan(freight.Id)">Planear</button> }
+                            @if (freight.Status == "Em curso" && !freight.HasDeliveryProof)
+                            { <button class="small-action" @onclick="() => OpenDeliveryProof(freight.Id)">Registar comprovativo</button> }
+                            @if (freight.Status is "Planeado" or "Em curso" or "Entregue")
+                            { <button class="small-action" @onclick="() => RunAsync(() => ErpService.AdvanceFreightAsync(freight.Id))">Avançar <span>→</span></button> }
+                            @if (freight.Status == "Solicitado" && (!Snapshot.Vehicles.Any(x => x.IsOperational && !x.InMaintenance) || !Snapshot.Drivers.Any(x => x.IsAvailable)))
+                            { <span class="muted-caption">Recursos indisponíveis</span> }
+                        </td>
+                    </tr>
+                }
+                </tbody></table></div>
+                <div class="flow-note"><span class="note-icon">i</span><span>Um frete só encerra após entrega. Quando configurado, o comprovativo é obrigatório. A factura é emitida em Finanças a partir de fretes encerrados.</span></div>
+            }
+        </section>
+    }
+    else if (ModuleKey == "rotas")
+    {
+        <section class="panel workspace-panel">
+            <div class="panel-heading"><div><span class="section-kicker">TABELA DE FRETES</span><h2>Rotas e tarifas</h2></div><span class="panel-period">@Snapshot.Routes.Count ROTA(S)</span></div>
+            @if (Snapshot.Customers.Count == 0)
+            {
+                <EmptyState Title="Comece pelo cadastro de clientes" Description="As tarifas são definidas por cliente e partilham o cadastro comercial." Link="/workspace/crm" LinkLabel="Abrir clientes" />
+            }
+            else
+            {
+                <div class="workspace-toolbar route-filters">
+                    <div class="search-control"><span>⌕</span><input aria-label="Pesquisar rotas" placeholder="Pesquisar cliente ou itinerário…" @bind="Search" @bind:event="oninput" /></div>
+                    <select class="text-input" aria-label="Filtrar tipo de carga" @bind="RouteCargoFilter">
+                        <option value="TODOS">Todos os tipos de carga</option>
+                        @foreach (var cargo in Snapshot.Routes.Select(x => x.CargoType).Distinct().OrderBy(x => x)) { <option value="@cargo">@cargo</option> }
+                    </select>
+                    <select class="text-input" aria-label="Filtrar estado" @bind="RouteStatusFilter">
+                        <option value="Ativo">Apenas activas</option><option value="Inativo">Apenas inactivas</option><option value="TODOS">Todas</option>
+                    </select>
+                </div>
+                @if (!FilteredRoutes.Any())
+                {
+                    <EmptyState Title="Não há rotas para apresentar" Description="Registe itinerários, distâncias e tarifas negociadas com os clientes." />
+                }
+                else
+                {
+                    <div class="table-wrap"><table class="data-table"><thead><tr><th>CLIENTE / ITINERÁRIO</th><th>TRAJECTO / CARGA</th><th>DISTÂNCIA IDA / VOLTA</th><th class="align-right">FRETE / PRÉMIO INTERNO</th><th>ESTADO</th><th></th></tr></thead><tbody>
+                    @foreach (var route in FilteredRoutes)
+                    {
+                        <tr>
+                            <td><strong class="table-strong">@CustomerName(route.CustomerId)</strong><small class="table-secondary">@route.Itinerary</small></td>
+                            <td>@(route.TripType == "INTERNO" ? "Interno · Luanda" : "Interprovincial")<small class="table-secondary">@route.CargoType</small></td>
+                            <td>@route.DistanceOutKm.ToString("N0", Pt) km<small class="table-secondary">@route.DistanceReturnKm.ToString("N0", Pt) km de volta</small></td>
+                            <td class="align-right">@Money(route.FreightPrice)<small class="table-secondary">@Money(route.InternalDriverBonus) prémio</small></td>
+                            <td><span class="@StatusClass(route.IsActive ? "Disponível" : "Inactivo")">@(route.IsActive ? "Activa" : "Inactiva")</span></td>
+                            <td class="actions-cell"><button class="small-action" @onclick="() => OpenEditRoute(route)">Editar</button><button class="small-action" @onclick="() => ToggleRouteStatus(route)">@(route.IsActive ? "Inactivar" : "Activar")</button>@if (CanManageUsers) { <button class="small-action" @onclick="() => DeleteRoute(route.Id)">Eliminar</button> }</td>
+                        </tr>
+                    }
+                    </tbody></table></div>
+                }
+                <div class="flow-note"><span class="note-icon">i</span><span>As tarifas e os prémios ficam guardados por empresa. A geocodificação e os cálculos de distância por mapa ficam adiados até à configuração das respectivas APIs.</span></div>
+            }
+        </section>
+    }
+    else if (ModuleKey == "frota")
+    {
+        <section class="panel workspace-panel">
+            <div class="panel-heading"><div><span class="section-kicker">ACTIVOS OPERACIONAIS</span><h2>Viaturas</h2></div><span class="panel-period">FROTA · TMS · CMMS</span></div>
+            @if (!Snapshot.Vehicles.Any()) { <EmptyState Title="A frota está vazia" Description="Cadastre camiões, tractores, reboques ou outros veículos para os disponibilizar ao planeamento." /> }
+            else
+            {
+                <div class="table-wrap"><table class="data-table"><thead><tr><th>IDENTIFICAÇÃO</th><th>TIPO / MODELO</th><th>MODALIDADE</th><th>QUILOMETRAGEM</th><th>CONTRATO / LOCAL</th><th>DISPONIBILIDADE</th></tr></thead><tbody>
+                @foreach (var vehicle in Snapshot.Vehicles.Where(x => Matches(x.Registration, x.Type, x.Model, x.Ownership)))
+                {
+                    <tr><td><strong class="table-strong">@vehicle.Registration</strong><small class="table-secondary">VIN: @Dash(vehicle.Vin)</small></td><td>@vehicle.Type<small class="table-secondary">@Dash(vehicle.Model) · @Dash(vehicle.Year?.ToString())</small></td><td>@vehicle.Ownership</td><td>@vehicle.OdometerKm.ToString("N0", Pt) km</td><td>@Dash(vehicle.CurrentLocation)<small class="table-secondary">Seguro: @(vehicle.InsuranceExpiresOn?.ToString("d MMM yyyy", Pt) ?? "—") · Inspecção: @(vehicle.InspectionExpiresOn?.ToString("d MMM yyyy", Pt) ?? "—")</small></td><td><span class="@StatusClass(vehicle.InMaintenance ? "Manutenção" : vehicle.IsOperational ? "Disponível" : "Indisponível")">@(vehicle.InMaintenance ? "Em manutenção" : vehicle.IsOperational ? "Disponível" : "Indisponível")</span></td></tr>
+                }
+                </tbody></table></div>
+            }
+        </section>
+    }
+    else if (ModuleKey == "armazem")
+    {
+        <div class="metric-grid mini-metric-grid">
+            <div class="mini-metric"><span>Artigos cadastrados</span><strong>@Snapshot.Items.Count</strong></div>
+            <div class="mini-metric"><span>Movimentos rastreáveis</span><strong>@Snapshot.Movements.Count</strong></div>
+            <div class="mini-metric"><span>Necessitam reposição</span><strong>@Snapshot.Items.Count(x => x.QuantityOnHand < x.MinimumQuantity)</strong></div>
+        </div>
+        <section class="panel workspace-panel">
+            <div class="panel-heading"><div><span class="section-kicker">INVENTÁRIO DA EMPRESA</span><h2>Artigos e existências</h2></div><span class="panel-period">MOVIMENTOS AUDITÁVEIS</span></div>
+            @if (!Snapshot.Items.Any()) { <EmptyState Title="Sem artigos no armazém" Description="Cadastre peças, consumíveis e materiais. As entradas e saídas ficam ligadas ao histórico de movimentos." /> }
+            else
+            {
+                <div class="table-wrap"><table class="data-table"><thead><tr><th>ARTIGO</th><th>SKU</th><th>DISPONÍVEL</th><th>MÍNIMO</th><th>CUSTO UNITÁRIO</th><th></th></tr></thead><tbody>
+                @foreach (var item in Snapshot.Items.Where(x => Matches(x.Name, x.Sku)))
+                {
+                    <tr><td><strong class="table-strong">@item.Name</strong><small class="table-secondary">@item.Unit</small></td><td>@item.Sku</td><td><strong class="@(item.QuantityOnHand < item.MinimumQuantity ? "text-warning" : "")">@item.QuantityOnHand.ToString("N2", Pt)</strong></td><td>@item.MinimumQuantity.ToString("N2", Pt)</td><td>@Money(item.UnitCost)</td><td><button class="small-action" @onclick="() => OpenStockMovement(item.Id)">Movimentar</button></td></tr>
+                }
+                </tbody></table></div>
+            }
+        </section>
+        <section class="panel workspace-panel secondary-panel">
+            <div class="panel-heading"><div><span class="section-kicker">RASTREABILIDADE</span><h2>Movimentos recentes</h2></div></div>
+            @if (Snapshot.Movements.Count == 0) { <div class="panel-empty-line">Os movimentos de stock aparecerão aqui após a primeira recepção ou saída.</div> }
+            else
+            {
+                <div class="table-wrap"><table class="data-table"><thead><tr><th>DATA</th><th>ARTIGO</th><th>MOVIMENTO</th><th>ORIGEM</th><th>UTILIZADOR</th></tr></thead><tbody>
+                @foreach (var movement in Snapshot.Movements.Where(x => Matches(ItemName(x.ItemId), x.Reason)).Take(12))
+                { <tr><td>@Date(movement.CreatedAt)</td><td>@ItemName(movement.ItemId)</td><td><span class="status-pill @(movement.Direction == "Entrada" ? "status-green" : "status-amber")">@movement.Direction · @movement.Quantity.ToString("N2", Pt)</span></td><td>@movement.Reason</td><td>@movement.UserId</td></tr> }
+                </tbody></table></div>
+            }
+        </section>
+    }
+    else if (ModuleKey == "manutencao")
+    {
+        <section class="panel workspace-panel">
+            <div class="panel-heading"><div><span class="section-kicker">DISPONIBILIDADE DA FROTA</span><h2>Ordens de trabalho</h2></div><span class="panel-period">CMMS · WMS · COMPRAS</span></div>
+            @if (!Snapshot.WorkOrders.Any()) { <EmptyState Title="Sem ordens de manutenção" Description="Abrir uma ordem marca a viatura como indisponível e impede uma nova atribuição no TMS." /> }
+            else
+            {
+                <div class="table-wrap"><table class="data-table"><thead><tr><th>VIATURA</th><th>INTERVENÇÃO</th><th>ABERTA</th><th>ESTADO</th><th class="align-right">CUSTO</th><th></th></tr></thead><tbody>
+                @foreach (var order in Snapshot.WorkOrders.Where(x => Matches(VehicleName(x.VehicleId), x.Description, x.Status)))
+                {
+                    <tr><td><strong class="table-strong">@VehicleName(order.VehicleId)</strong><small class="table-secondary">@Snapshot.WorkOrderLines.Count(x => x.WorkOrderId == order.Id) linha(s)</small></td><td>@order.Description<small class="table-secondary">@order.ExecutionNotes</small></td><td>@Date(order.CreatedAt)</td><td><span class="@StatusClass(order.Status)">@order.Status</span></td><td class="align-right">@Money(order.Cost)</td><td>@if (order.Status != "Concluída") { <button class="small-action" @onclick="() => OpenWorkOrderLine(order.Id)">Adicionar detalhe</button><button class="small-action" @onclick="() => OpenCompleteOrder(order.Id)">Concluir</button> }</td></tr>
+                }
+                </tbody></table></div>
+            }
+        </section>
+        <div class="flow-note"><span class="note-icon">i</span><span>Concluir exige registo da execução e dos custos. Um custo explicitamente igual a zero é válido. Peças consumidas saem do stock partilhado do armazém.</span></div>
+    }
+    else if (ModuleKey == "combustivel")
+    {
+        <section class="panel workspace-panel">
+            <div class="panel-heading"><div><span class="section-kicker">CUSTOS OPERACIONAIS</span><h2>Abastecimentos</h2></div><span class="panel-period">REGISTO MANUAL · SEM TELEMETRIA</span></div>
+            @if (!Snapshot.FuelRecords.Any()) { <EmptyState Title="Sem abastecimentos registados" Description="Registe a quantidade, o custo e, quando existir, a quilometragem para calcular o consumo sem assumir valores em falta como zero." /> }
+            else
+            {
+                <div class="table-wrap"><table class="data-table"><thead><tr><th>DATA</th><th>VIATURA</th><th>MOTORISTA</th><th>QUANTIDADE</th><th>QUILOMETRAGEM</th><th class="align-right">CUSTO</th></tr></thead><tbody>
+                @foreach (var fuel in Snapshot.FuelRecords.Where(x => Matches(VehicleName(x.VehicleId), DriverName(x.DriverId))))
+                { <tr><td>@fuel.Date.ToString("d MMM yyyy", Pt)</td><td><strong class="table-strong">@VehicleName(fuel.VehicleId)</strong></td><td>@(DriverName(fuel.DriverId) ?? "—")</td><td>@fuel.QuantityLitres.ToString("N2", Pt) L</td><td>@(fuel.OdometerKm.HasValue ? $"{fuel.OdometerKm.Value.ToString("N0", Pt)} km" : "—")</td><td class="align-right">@Money(fuel.Amount)</td></tr> }
+                </tbody></table></div>
+                <div class="flow-note"><span class="note-icon">i</span><span>Os indicadores de consumo e custo por quilómetro só são apresentados quando existem quantidade e quilometragem válidas.</span></div>
+            }
+        </section>
+        <section class="panel workspace-panel secondary-panel">
+            <div class="panel-heading"><div><span class="section-kicker">ADIANTAMENTOS E CUSTOS</span><h2>Despesas associadas a prestadores</h2></div><span class="panel-period">@Snapshot.DriverExpenses.Count registo(s)</span></div>
+            @if (!Snapshot.DriverExpenses.Any()) { <div class="panel-empty-line">Registe alimentação, portagens, avarias, gasosas ou multas associadas a um prestador. Só a alimentação é abatida automaticamente na liquidação.</div> }
+            else
+            {
+                <div class="table-wrap"><table class="data-table"><thead><tr><th>DATA</th><th>PRESTADOR</th><th>CATEGORIA / DESCRIÇÃO</th><th>VIATURA</th><th class="align-right">VALOR</th><th>LIQUIDAÇÃO</th></tr></thead><tbody>
+                @foreach (var expense in Snapshot.DriverExpenses.Where(x => Matches(DriverName(x.DriverId), x.Category, x.Description)))
+                {
+                    var settlement = expense.DriverSettlementId is Guid settlementId ? Snapshot.DriverSettlements.FirstOrDefault(x => x.Id == settlementId) : null;
+                    <tr><td>@expense.Date.ToString("d MMM yyyy", Pt)</td><td>@DriverName(expense.DriverId)</td><td><strong class="table-strong">@expense.Category</strong><small class="table-secondary">@expense.Description</small></td><td>@(VehicleName(expense.VehicleId) ?? "—")</td><td class="align-right">@Money(expense.Amount)</td><td>@(settlement?.Reference ?? "Disponível")</td></tr>
+                }
+                </tbody></table></div>
+            }
+        </section>
+    }
+    else if (ModuleKey == "rh")
+    {
+        <section class="panel workspace-panel">
+            <div class="panel-heading"><div><span class="section-kicker">PESSOAS</span><h2>Trabalhadores</h2></div><span class="panel-period">DADOS SALARIAIS NÃO CONFIGURADOS</span></div>
+            @if (!Snapshot.Employees.Any()) { <EmptyState Title="Sem trabalhadores cadastrados" Description="Registe os trabalhadores. Os motoristas internos podem ser ligados a este registo partilhado." /> }
+            else
+            {
+                <div class="table-wrap"><table class="data-table"><thead><tr><th>NOME</th><th>DEPARTAMENTO</th><th>FUNÇÃO</th><th>MOTORISTA INTERNO</th></tr></thead><tbody>
+                @foreach (var employee in Snapshot.Employees.Where(x => Matches(x.Name, x.Department, x.JobTitle)))
+                { <tr><td><strong class="table-strong">@employee.Name</strong></td><td>@Dash(employee.Department)</td><td>@Dash(employee.JobTitle)</td><td>@(Snapshot.Drivers.Any(x => x.EmployeeId == employee.Id && !x.IsExternal) ? "Sim" : "Não")</td></tr> }
+                </tbody></table></div>
+            }
+        </section>
+        <section class="panel workspace-panel secondary-panel">
+            <div class="panel-heading"><div><span class="section-kicker">DISPONIBILIDADE OPERACIONAL</span><h2>Motoristas</h2></div></div>
+            @if (!Snapshot.Drivers.Any()) { <div class="panel-empty-line">Os motoristas internos e prestadores externos são seleccionados neste mesmo cadastro.</div> }
+            else
+            {
+                <div class="table-wrap"><table class="data-table"><thead><tr><th>NOME</th><th>TIPO</th><th>LIGAÇÃO RH</th><th>CARTA DE CONDUÇÃO</th><th>DISPONIBILIDADE</th></tr></thead><tbody>
+                @foreach (var driver in Snapshot.Drivers.Where(x => Matches(x.Name)))
+                { <tr><td><strong class="table-strong">@driver.Name</strong></td><td>@(driver.IsExternal ? "Prestador externo" : "Motorista interno")</td><td>@(driver.EmployeeId.HasValue ? EmployeeName(driver.EmployeeId.Value) : "—")</td><td>@(driver.LicenceExpiresOn.HasValue ? driver.LicenceExpiresOn.Value.ToString("d MMM yyyy", Pt) : "Não registada")</td><td><span class="@StatusClass(driver.IsAvailable ? "Disponível" : "Indisponível")">@(driver.IsAvailable ? "Disponível" : "Indisponível")</span></td></tr> }
+                </tbody></table></div>
+            }
+        </section>
+        <div class="flow-note"><span class="note-icon">i</span><span>Não são embutidas fórmulas legais de processamento salarial. O registo de motoristas usa a mesma pessoa que o RH quando interno.</span></div>
+    }
+    else if (ModuleKey == "presencas")
+    {
+        <div class="metric-grid mini-metric-grid">
+            <div class="mini-metric"><span>Registos</span><strong>@FilteredAttendanceRecords.Count()</strong></div>
+            <div class="mini-metric"><span>Dias trabalhados</span><strong>@FilteredAttendanceRecords.Sum(x => (long)x.WorkDays)</strong></div>
+            <div class="mini-metric"><span>Taxa de absentismo</span><strong>@AttendanceRate(FilteredAttendanceRecords.Sum(x => (long)x.WorkDays), FilteredAttendanceRecords.Sum(x => (long)x.JustifiedAbsences + x.UnjustifiedAbsences))%</strong></div>
+        </div>
+        <section class="panel workspace-panel">
+            <div class="panel-heading"><div><span class="section-kicker">REGISTO DE PESSOAS</span><h2>Horas & presenças</h2></div><span class="panel-period">DADOS OPERACIONAIS · SEM CÁLCULO LEGAL</span></div>
+            <div class="workspace-toolbar attendance-filters">
+                <select class="text-input" aria-label="Filtrar mês de presenças" @bind="AttendanceMonthFilter" disabled="@(AttendanceView == "ACUMULADO")"><option value="TODOS">Todos os meses</option>@foreach (var month in AttendanceMonths) { <option value="@month">@SettlementMonthLabel(month)</option> }</select>
+                <select class="text-input" aria-label="Vista de presenças" @bind="AttendanceView"><option value="MES">Registos por mês</option><option value="ACUMULADO">Acumulado por trabalhador</option></select>
+            </div>
+            @if (AttendanceView == "ACUMULADO")
+            {
+                @if (!AttendanceAggregates.Any()) { <EmptyState Title="Sem presenças para acumular" Description="Registe dias trabalhados, faltas e horas extraordinárias por mês." /> }
+                else
+                {
+                    <div class="table-wrap"><table class="data-table"><thead><tr><th>TRABALHADOR</th><th>DEPARTAMENTO / FUNÇÃO</th><th class="align-right">MESES</th><th class="align-right">DIAS</th><th class="align-right">FALTAS JUST.</th><th class="align-right">FALTAS INJUST.</th><th class="align-right">H. EXTRA</th><th class="align-right">ABSENTISMO</th></tr></thead><tbody>
+                    @foreach (var aggregate in AttendanceAggregates)
+                    { <tr><td><strong class="table-strong">@aggregate.Name</strong></td><td>@Dash(aggregate.Department)<small class="table-secondary">@Dash(aggregate.JobTitle)</small></td><td class="align-right">@aggregate.Months</td><td class="align-right">@aggregate.WorkDays</td><td class="align-right">@aggregate.JustifiedAbsences</td><td class="align-right">@aggregate.UnjustifiedAbsences</td><td class="align-right">@aggregate.OvertimeHours</td><td class="align-right">@AttendanceRate(aggregate.WorkDays, aggregate.JustifiedAbsences + aggregate.UnjustifiedAbsences)%</td></tr> }
+                    </tbody></table></div>
+                }
+            }
+            else if (!FilteredAttendanceRecords.Any())
+            {
+                <EmptyState Title="Sem registos de presenças" Description="Registe os dados mensais; um novo registo para o mesmo trabalhador e mês substitui o apontamento anterior após confirmação." />
+            }
+            else
+            {
+                <div class="table-wrap"><table class="data-table"><thead><tr><th>MÊS</th><th>TRABALHADOR / FUNÇÃO</th><th class="align-right">DIAS</th><th class="align-right">FALTAS JUST.</th><th class="align-right">FALTAS INJUST.</th><th>DATA DA FALTA</th><th class="align-right">H. EXTRA</th><th class="align-right">ABSENTISMO</th></tr></thead><tbody>
+                @foreach (var record in FilteredAttendanceRecords)
+                { <tr><td>@SettlementMonthLabel(record.Month)</td><td><strong class="table-strong">@EmployeeName(record.EmployeeId)</strong><small class="table-secondary">@EmployeeJobTitle(record.EmployeeId)</small></td><td class="align-right">@record.WorkDays</td><td class="align-right">@record.JustifiedAbsences</td><td class="align-right">@record.UnjustifiedAbsences</td><td>@(record.AbsenceDate?.ToString("d MMM yyyy", Pt) ?? "—")</td><td class="align-right">@record.OvertimeHours</td><td class="align-right">@AttendanceRate(record.WorkDays, (long)record.JustifiedAbsences + record.UnjustifiedAbsences)%</td></tr> }
+                </tbody></table></div>
+            }
+            <div class="flow-note"><span class="note-icon">i</span><span>A taxa de absentismo usa (faltas justificadas + injustificadas) ÷ (dias trabalhados + faltas). Os registos não processam salários nem calculam IRT/INSS.</span></div>
+        </section>
+    }
+    else if (ModuleKey == "salarios")
+    {
+        <div class="metric-grid mini-metric-grid">
+            <div class="mini-metric"><span>Folhas processadas</span><strong>@Snapshot.PayrollEntries.Count</strong></div>
+            <div class="mini-metric"><span>Total líquido</span><strong>@Money(Snapshot.PayrollEntries.Sum(x => x.NetSalary))</strong></div>
+            <div class="mini-metric"><span>Pagamentos pendentes</span><strong>@Snapshot.PayrollEntries.Count(x => x.Status != "Paga")</strong></div>
+        </div>
+        <section class="panel workspace-panel">
+            <div class="panel-heading"><div><span class="section-kicker">PROCESSAMENTO EXPLÍCITO</span><h2>Salários & folha de pagamento</h2></div><span class="panel-period">SEM IRT / INSS</span></div>
+            @if (!Snapshot.PayrollEntries.Any()) { <EmptyState Title="Sem folhas processadas" Description="Introduza o salário base e outros proventos. Descontos activos são aplicados pelo valor mensal configurado e registados por item." /> }
+            else
+            {
+                <div class="table-wrap"><table class="data-table"><thead><tr><th>PERÍODO / TRABALHADOR</th><th class="align-right">SALÁRIO BASE</th><th class="align-right">PROVENTOS</th><th class="align-right">DESCONTOS</th><th class="align-right">LÍQUIDO</th><th>ESTADO</th><th></th></tr></thead><tbody>
+                @foreach (var payroll in Snapshot.PayrollEntries.Where(x => Matches(x.Period, EmployeeName(x.EmployeeId), x.Status)))
+                { <tr><td><strong class="table-strong">@SettlementMonthLabel(payroll.Period)</strong><small class="table-secondary">@EmployeeName(payroll.EmployeeId)</small></td><td class="align-right">@Money(payroll.BaseSalary)</td><td class="align-right">@Money(payroll.OtherEarnings)</td><td class="align-right">@Money(payroll.Deductions)</td><td class="align-right"><strong>@Money(payroll.NetSalary)</strong></td><td><span class="@StatusClass(payroll.Status)">@payroll.Status</span></td><td>@if (payroll.Status != "Paga") { <button class="small-action" @onclick="() => RunAsync(() => ErpService.SetPayrollPaidAsync(payroll.Id, true))">Marcar paga</button> } else { <button class="small-action" @onclick="() => RunAsync(() => ErpService.SetPayrollPaidAsync(payroll.Id, false))">Reabrir</button> }</td></tr> }
+                </tbody></table></div>
+            }
+            <div class="flow-note"><span class="note-icon">i</span><span>Os valores são introduzidos pela empresa. Não são calculadas retenções fiscais ou contributivas não validadas.</span></div>
+        </section>
+    }
+    else if (ModuleKey == "subsídios" || ModuleKey == "subsidios")
+    {
+        <section class="panel workspace-panel">
+            <div class="panel-heading"><div><span class="section-kicker">LANÇAMENTOS MANUAIS</span><h2>Subsídios de férias & Natal</h2></div><span class="panel-period">VALOR EXPLÍCITO</span></div>
+            @if (!Snapshot.EmployeeAllowances.Any()) { <EmptyState Title="Sem subsídios registados" Description="Registe o tipo, período e valor aprovado pela empresa. O sistema não aplica percentagens ou regras legais." /> }
+            else
+            {
+                <div class="table-wrap"><table class="data-table"><thead><tr><th>TRABALHADOR</th><th>TIPO</th><th>PERÍODO</th><th class="align-right">VALOR</th><th>ESTADO</th><th></th></tr></thead><tbody>
+                @foreach (var allowance in Snapshot.EmployeeAllowances.Where(x => Matches(EmployeeName(x.EmployeeId), x.Type, x.Period, x.Status)))
+                { <tr><td><strong class="table-strong">@EmployeeName(allowance.EmployeeId)</strong></td><td>@allowance.Type</td><td>@SettlementMonthLabel(allowance.Period)</td><td class="align-right">@Money(allowance.Amount)</td><td><span class="@StatusClass(allowance.Status)">@allowance.Status</span></td><td>@if (allowance.Status != "Pago") { <button class="small-action" @onclick="() => RunAsync(() => ErpService.SetEmployeeAllowancePaidAsync(allowance.Id, true))">Marcar pago</button> } else { <button class="small-action" @onclick="() => RunAsync(() => ErpService.SetEmployeeAllowancePaidAsync(allowance.Id, false))">Reabrir</button> }</td></tr> }
+                </tbody></table></div>
+            }
+        </section>
+    }
+    else if (ModuleKey == "ferias")
+    {
+        <section class="panel workspace-panel">
+            <div class="panel-heading"><div><span class="section-kicker">CALENDÁRIO LABORAL</span><h2>Férias</h2></div><span class="panel-period">DATAS EXPLÍCITAS</span></div>
+            @if (!Snapshot.VacationRecords.Any()) { <EmptyState Title="Sem férias planeadas" Description="Registe o intervalo e o número de dias confirmado pela empresa." /> }
+            else
+            {
+                <div class="table-wrap"><table class="data-table"><thead><tr><th>TRABALHADOR</th><th>INÍCIO</th><th>FIM</th><th class="align-right">DIAS</th><th>NOTAS</th><th>ESTADO</th><th></th></tr></thead><tbody>
+                @foreach (var vacation in Snapshot.VacationRecords.Where(x => Matches(EmployeeName(x.EmployeeId), x.Notes, x.Status)))
+                { <tr><td><strong class="table-strong">@EmployeeName(vacation.EmployeeId)</strong></td><td>@vacation.StartDate.ToString("d MMM yyyy", Pt)</td><td>@vacation.EndDate.ToString("d MMM yyyy", Pt)</td><td class="align-right">@vacation.Days</td><td>@Dash(vacation.Notes)</td><td><span class="@StatusClass(vacation.Status)">@vacation.Status</span></td><td><select class="text-input" aria-label="Estado das férias" value="@vacation.Status" @onchange="args => ChangeVacationStatus(vacation.Id, args)"><option>Planeada</option><option>Aprovada</option><option>Concluída</option></select></td></tr> }
+                </tbody></table></div>
+            }
+            <div class="flow-note"><span class="note-icon">i</span><span>Os dias são conferidos com o intervalo indicado. Não é aplicado cálculo automático de direito a férias.</span></div>
+        </section>
+    }
+    else if (ModuleKey == "descontos")
+    {
+        <section class="panel workspace-panel">
+            <div class="panel-heading"><div><span class="section-kicker">ADIANTAMENTOS / DANOS</span><h2>Descontos de trabalhadores</h2></div><span class="panel-period">SALDO E PARCELA MENSAL</span></div>
+            @if (!Snapshot.EmployeeDeductions.Any()) { <EmptyState Title="Sem descontos registados" Description="Registe o valor original, a parcela mensal e o período de início. A folha aplica apenas o saldo disponível." /> }
+            else
+            {
+                <div class="table-wrap"><table class="data-table"><thead><tr><th>TRABALHADOR / DESCRIÇÃO</th><th>INÍCIO</th><th class="align-right">ORIGINAL</th><th class="align-right">MENSAL</th><th class="align-right">SALDO</th><th>ESTADO</th></tr></thead><tbody>
+                @foreach (var deduction in Snapshot.EmployeeDeductions.Where(x => Matches(EmployeeName(x.EmployeeId), x.Description, x.StartPeriod, x.Status)))
+                { <tr><td><strong class="table-strong">@EmployeeName(deduction.EmployeeId)</strong><small class="table-secondary">@deduction.Description</small></td><td>@SettlementMonthLabel(deduction.StartPeriod)</td><td class="align-right">@Money(deduction.OriginalAmount)</td><td class="align-right">@Money(deduction.MonthlyAmount)</td><td class="align-right"><strong>@Money(deduction.RemainingBalance)</strong></td><td><span class="@StatusClass(deduction.Status)">@deduction.Status</span></td></tr> }
+                </tbody></table></div>
+            }
+            <div class="flow-note"><span class="note-icon">i</span><span>O saldo é reduzido pela parcela aplicada em cada folha. Uma folha não pode ser processada se os descontos activos excederem os proventos registados.</span></div>
+        </section>
+    }
+    else if (ModuleKey == "fornecedores")
+    {
+        <section class="panel workspace-panel">
+            <div class="panel-heading"><div><span class="section-kicker">CADASTRO CENTRAL</span><h2>Fornecedores</h2></div><span class="panel-period">@Snapshot.Suppliers.Count REGISTO(S)</span></div>
+            @if (!Snapshot.Suppliers.Any()) { <EmptyState Title="Sem fornecedores" Description="Cadastre fornecedores para compras, oficina e pagamentos." /> }
+            else
+            {
+                <div class="table-wrap"><table class="data-table"><thead><tr><th>FORNECEDOR</th><th>NIF / CONTACTO</th><th>BANCO / IBAN</th><th>PRAZO</th><th>DOCUMENTOS</th></tr></thead><tbody>
+                @foreach (var supplier in Snapshot.Suppliers.Where(x => Matches(x.Name, x.TaxNumber, x.Email, x.Phone, x.Address)))
+                { <tr><td><strong class="table-strong">@supplier.Name</strong><small class="table-secondary">@Dash(supplier.Address)</small></td><td>@Dash(supplier.TaxNumber)<small class="table-secondary">@Dash(supplier.ContactPerson) · @Dash(supplier.Phone)</small></td><td>@Dash(supplier.BankName)<small class="table-secondary">@Dash(supplier.Iban)</small></td><td>@supplier.PaymentTermDays dia(s)</td><td>@Snapshot.ExpenseInvoices.Count(x => x.SupplierId == supplier.Id) factura(s)</td></tr> }
+                </tbody></table></div>
+            }
+        </section>
+    }
+    else if (ModuleKey == "compras")
+    {
+        <section class="panel workspace-panel">
+            <div class="panel-heading"><div><span class="section-kicker">ABASTECIMENTO EMPRESARIAL</span><h2>Requisições de compra</h2></div><span class="panel-period">FORNECEDOR · WMS</span></div>
+            @if (!Snapshot.Suppliers.Any()) { <EmptyState Title="Cadastre primeiro um fornecedor" Description="Fornecedores e oficinas usam um registo partilhado para compras e contas a pagar." /> }
+            @if (Snapshot.Purchases.Count == 0) { <EmptyState Title="Sem requisições" Description="Registe uma necessidade interna. A ordem aprovada não altera o stock até à recepção conferida." /> }
+            else
+            {
+                <div class="table-wrap"><table class="data-table"><thead><tr><th>DESCRIÇÃO</th><th>FORNECEDOR</th><th>ARTIGO</th><th>ESTADO</th><th class="align-right">VALOR</th><th></th></tr></thead><tbody>
+                @foreach (var purchase in Snapshot.Purchases.Where(x => Matches(x.Description, SupplierName(x.SupplierId), ItemName(x.ItemId), x.Status)))
+                { <tr><td><strong class="table-strong">@purchase.Description</strong></td><td>@SupplierName(purchase.SupplierId)</td><td>@(purchase.ItemId.HasValue ? $"{ItemName(purchase.ItemId)} · {purchase.Quantity:N2}" : "Serviço")</td><td><span class="@StatusClass(purchase.Status)">@purchase.Status</span></td><td class="align-right">@Money(purchase.Amount)</td><td>@if (purchase.Status == "Pendente") { <button class="small-action" @onclick="() => RunAsync(() => ErpService.ApprovePurchaseAsync(purchase.Id, false))">Aprovar</button> } else if (purchase.Status == "Aprovada") { <button class="small-action" @onclick="() => RunAsync(() => ErpService.ApprovePurchaseAsync(purchase.Id, true))">Receber</button> }</td></tr> }
+                </tbody></table></div>
+            }
+        </section>
+        <div class="flow-note"><span class="note-icon">i</span><span>A requisição passa por aprovação antes da recepção. Só a recepção aprovada aumenta o stock do WMS.</span></div>
+    }
+    else if (ModuleKey == "pagamentos-fornecedores")
+    {
+        <div class="metric-grid mini-metric-grid">
+            <div class="mini-metric"><span>Facturas de despesa</span><strong>@Snapshot.ExpenseInvoices.Count</strong></div>
+            <div class="mini-metric"><span>Saldo em aberto</span><strong>@Money(Snapshot.ExpenseInvoices.Sum(x => x.Amount - x.AmountPaid))</strong></div>
+            <div class="mini-metric"><span>Pagamentos</span><strong>@Snapshot.SupplierPayments.Count</strong></div>
+        </div>
+        <section class="panel workspace-panel">
+            <div class="panel-heading"><div><span class="section-kicker">CONTAS A PAGAR</span><h2>Facturas de despesa e pagamentos</h2></div><span class="panel-period">FORNECEDORES · PAGAMENTOS LOCAIS</span></div>
+            @if (!Snapshot.ExpenseInvoices.Any()) { <EmptyState Title="Sem facturas de despesa" Description="Registe uma factura de fornecedor e efectue pagamentos parciais ou totais." /> }
+            else
+            {
+                <div class="table-wrap"><table class="data-table"><thead><tr><th>REFERÊNCIA / FORNECEDOR</th><th>EMISSÃO / LIMITE</th><th>DESCRIÇÃO</th><th class="align-right">TOTAL</th><th class="align-right">SALDO</th><th>ESTADO</th><th></th></tr></thead><tbody>
+                @foreach (var invoice in Snapshot.ExpenseInvoices.Where(x => Matches(x.Reference, x.Description, SupplierName(x.SupplierId), x.Status)))
+                { <tr><td><strong class="table-strong">@invoice.Reference</strong><small class="table-secondary">@SupplierName(invoice.SupplierId)</small></td><td>@invoice.IssueDate.ToString("d MMM yyyy", Pt)<small class="table-secondary">@invoice.DueDate.ToString("d MMM yyyy", Pt)</small></td><td>@invoice.Description</td><td class="align-right">@Money(invoice.Amount)</td><td class="align-right">@Money(invoice.Amount - invoice.AmountPaid)</td><td><span class="@StatusClass(invoice.Status)">@invoice.Status</span></td><td>@if (invoice.AmountPaid < invoice.Amount) { <button class="small-action" @onclick="() => OpenSupplierPayment(invoice.Id)">Pagar</button> }</td></tr> }
+                </tbody></table></div>
+            }
+        </section>
+    }
+    else if (ModuleKey == "subcontratados")
+    {
+        <section class="panel workspace-panel">
+            <div class="panel-heading"><div><span class="section-kicker">BACK-TO-BACK</span><h2>Subcontratados</h2></div><span class="panel-period">LIBERTAÇÃO APÓS RECEBIMENTO DO CLIENTE</span></div>
+            @if (!Snapshot.BackToBackContracts.Any()) { <EmptyState Title="Sem contratos back-to-back" Description="Associe uma factura de cliente recebida integralmente a uma factura de despesa de fornecedor." /> }
+            else
+            {
+                <div class="table-wrap"><table class="data-table"><thead><tr><th>REFERÊNCIA</th><th>CLIENTE / FACTURA</th><th>FORNECEDOR / FACTURA</th><th class="align-right">VALOR</th><th>ESTADO</th><th></th></tr></thead><tbody>
+                @foreach (var contract in Snapshot.BackToBackContracts.Where(x => Matches(x.Reference, x.Status)))
+                {
+                    var customerInvoice = Snapshot.Invoices.First(x => x.Id == contract.CustomerInvoiceId);
+                    var expenseInvoice = Snapshot.ExpenseInvoices.First(x => x.Id == contract.ExpenseInvoiceId);
+                    <tr><td><strong class="table-strong">@contract.Reference</strong></td><td>@CustomerName(customerInvoice.CustomerId)<small class="table-secondary">@customerInvoice.Reference</small></td><td>@SupplierName(contract.SupplierId)<small class="table-secondary">@expenseInvoice.Reference</small></td><td class="align-right">@Money(contract.Amount)</td><td><span class="@StatusClass(contract.Status)">@contract.Status</span></td><td>@if (contract.Status == "Liberado") { <button class="small-action" @onclick="() => RunAsync(() => ErpService.SetBackToBackPaidAsync(contract.Id, true))">Marcar pago</button> } else if (contract.Status == "Pago") { <button class="small-action" @onclick="() => RunAsync(() => ErpService.SetBackToBackPaidAsync(contract.Id, false))">Reabrir</button> }</td></tr>
+                }
+                </tbody></table></div>
+            }
+            <div class="flow-note"><span class="note-icon">i</span><span>O contrato só pode ser criado depois de a factura do cliente estar integralmente recebida. Não são inferidas regras fiscais.</span></div>
+        </section>
+    }
+    else if (ModuleKey == "financas")
+    {
+        <div class="metric-grid mini-metric-grid">
+            <div class="mini-metric"><span>Facturas</span><strong>@Snapshot.Invoices.Count</strong></div>
+            <div class="mini-metric"><span>Saldo em aberto</span><strong>@Money(Snapshot.Invoices.Where(x => x.Status is "Confirmada" or "Liquidada").Sum(x => x.Amount - x.AmountPaid))</strong></div>
+            <div class="mini-metric"><span>Recebimentos</span><strong>@Snapshot.Payments.Count</strong></div>
+        </div>
+        <section class="panel workspace-panel">
+            <div class="panel-heading"><div><span class="section-kicker">CONTAS A RECEBER</span><h2>Facturação e recebimentos</h2></div><span class="panel-period">FRETE ENCERRADO → FACTURA</span></div>
+            @if (!Snapshot.Invoices.Any()) { <EmptyState Title="Sem facturas" Description="Prepare uma factura a partir de um ou mais fretes encerrados do mesmo cliente." /> }
+            else
+            {
+                <div class="table-wrap"><table class="data-table"><thead><tr><th>REFERÊNCIA</th><th>CLIENTE</th><th>DATA LIMITE</th><th>ESTADO</th><th class="align-right">TOTAL</th><th class="align-right">EM ABERTO</th><th></th></tr></thead><tbody>
+                @foreach (var invoice in Snapshot.Invoices.Where(x => Matches(x.Reference, CustomerName(x.CustomerId), x.Status)))
+                { <tr><td><strong class="table-strong">@invoice.Reference</strong><small class="table-secondary">@invoice.Lines.Count frete(s) ligado(s)</small></td><td>@CustomerName(invoice.CustomerId)</td><td>@invoice.DueOn.ToString("d MMM yyyy", Pt)</td><td><span class="@StatusClass(invoice.Status)">@invoice.Status</span></td><td class="align-right">@Money(invoice.Amount)</td><td class="align-right">@Money(invoice.Amount - invoice.AmountPaid)</td><td class="actions-cell">@if (invoice.Status == "Rascunho") { <button class="small-action" @onclick="() => RunAsync(() => ErpService.ConfirmInvoiceAsync(invoice.Id))">Confirmar</button> } else if (invoice.AmountPaid < invoice.Amount) { <button class="small-action" @onclick="() => OpenPayment(invoice.Id)">Receber</button> }</td></tr> }
+                </tbody></table></div>
+            }
+        </section>
+        <section class="panel workspace-panel secondary-panel account-panel">
+            <div class="panel-heading"><div><span class="section-kicker">CONFIGURAÇÃO DA EMPRESA</span><h2>Mapeamento contabilístico</h2></div><button class="small-action" @onclick="OpenAccounts">Configurar contas</button></div>
+            <p class="panel-description">Use as referências do plano de contas validado pela sua empresa. Não há códigos legais ou fiscais pré-carregados.</p>
+            <div class="account-reference-grid"><span>Clientes <strong>@Dash(Company?.ReceivablesAccount)</strong></span><span>Proveitos <strong>@Dash(Company?.RevenueAccount)</strong></span><span>Tesouraria <strong>@Dash(Company?.CashAccount)</strong></span><span>Fornecedores <strong>@Dash(Company?.PayablesAccount)</strong></span><span>Despesas <strong>@Dash(Company?.ExpenseAccount)</strong></span></div>
+            <div class="flow-note"><span class="note-icon">i</span><span>Comprovativo obrigatório: @(Company?.RequireDeliveryProof == true ? "sim" : "não") · Bloqueio por carta expirada: @(Company?.BlockExpiredDriverLicence == true ? "sim" : "não")</span></div>
+        </section>
+    }
+    else if (ModuleKey == "contabilidade")
+    {
+        <div class="flow-note"><span class="note-icon">✓</span><span>Os lançamentos automáticos de facturas e recebimentos mantêm a ligação à operação de origem. Lançamentos manuais têm sempre débito e crédito equilibrados.</span></div>
+        <section class="panel workspace-panel accounting-print">
+            <div class="panel-heading"><div><span class="section-kicker">PERÍODO LOCAL</span><h2>Diário e balancete</h2></div><button class="small-action no-print" @onclick="PrintAccounting">Imprimir</button></div>
+            <div class="workspace-toolbar"><div class="form-field"><label>Início</label><InputDate class="text-input" @bind-Value="AccountingFrom" /></div><div class="form-field"><label>Fim</label><InputDate class="text-input" @bind-Value="AccountingTo" /></div><button class="secondary-button" @onclick="LoadAccountingReport">Actualizar</button></div>
+            @if (AccountingReport is null) { <div class="panel-empty-line">Seleccione o período para apresentar o diário e o balancete.</div> }
+            else
+            {
+                <h3>Diário</h3><div class="table-wrap"><table class="data-table"><thead><tr><th>DATA</th><th>DESCRIÇÃO</th><th>DÉBITO</th><th>CRÉDITO</th><th class="align-right">VALOR</th></tr></thead><tbody>@foreach (var entry in AccountingReport.Journal) { <tr><td>@entry.Date.ToString("d MMM yyyy", Pt)</td><td>@entry.Description<small class="table-secondary">@entry.OriginType</small></td><td>@entry.DebitAccount</td><td>@entry.CreditAccount</td><td class="align-right">@Money(entry.Amount)</td></tr> }</tbody></table></div>
+                <h3>Balancete</h3><div class="table-wrap"><table class="data-table"><thead><tr><th>CONTA</th><th class="align-right">DÉBITO</th><th class="align-right">CRÉDITO</th><th class="align-right">SALDO</th></tr></thead><tbody>@foreach (var balance in AccountingReport.Balances) { <tr><td>@balance.Account</td><td class="align-right">@Money(balance.Debit)</td><td class="align-right">@Money(balance.Credit)</td><td class="align-right"><strong>@Money(balance.Balance)</strong></td></tr> }</tbody></table></div>
+            }
+        </section>
+        <section class="panel workspace-panel">
+            <div class="panel-heading"><div><span class="section-kicker">RASTREIO FINANCEIRO</span><h2>Livro de lançamentos</h2></div><span class="panel-period">@Snapshot.JournalEntries.Count REGISTO(S)</span></div>
+            @if (!Snapshot.JournalEntries.Any()) { <EmptyState Title="Sem lançamentos contabilísticos" Description="Os lançamentos surgem após confirmar documentos financeiros com contas configuradas. Também pode registar um lançamento equilibrado." /> }
+            else
+            {
+                <div class="table-wrap"><table class="data-table"><thead><tr><th>DATA</th><th>DESCRIÇÃO / ORIGEM</th><th>CONTA A DÉBITO</th><th>CONTA A CRÉDITO</th><th class="align-right">VALOR</th></tr></thead><tbody>
+                @foreach (var entry in Snapshot.JournalEntries.Where(x => Matches(x.Description, x.DebitAccount, x.CreditAccount, x.OriginType)))
+                { <tr><td>@Date(entry.CreatedAt)</td><td><strong class="table-strong">@entry.Description</strong><small class="table-secondary">@entry.OriginType · @(entry.OriginId?.ToString("N")[..8] ?? "manual")</small></td><td>@entry.DebitAccount</td><td>@entry.CreditAccount</td><td class="align-right">@Money(entry.Amount)</td></tr> }
+                </tbody></table></div>
+            }
+        </section>
+    }
+    else if (ModuleKey == "documentos")
+    {
+        <section class="panel workspace-panel">
+            <div class="panel-heading"><div><span class="section-kicker">EVIDÊNCIA OPERACIONAL</span><h2>Arquivo documental</h2></div><span class="panel-period">DOCUMENTOS LIGADOS À ENTIDADE</span></div>
+            @if (!Snapshot.Documents.Any()) { <EmptyState Title="Sem documentos registados" Description="Associe cada comprovativo, contrato ou documento à entidade de negócio que evidencia." /> }
+            else
+            {
+                <div class="table-wrap"><table class="data-table"><thead><tr><th>DOCUMENTO</th><th>TIPO</th><th>ENTIDADE</th><th>VALIDADE</th><th>REGISTADO</th><th>FICHEIRO</th></tr></thead><tbody>
+                @foreach (var document in Snapshot.Documents.Where(x => Matches(x.Name, x.DocumentType, x.EntityType)))
+                { <tr><td><strong class="table-strong">@document.Name</strong><small class="table-secondary">@document.UploadedFileName</small></td><td>@document.DocumentType</td><td>@DocumentEntityName(document)</td><td>@(document.ExpiresOn.HasValue ? document.ExpiresOn.Value.ToString("d MMM yyyy", Pt) : "—")</td><td>@Date(document.CreatedAt)</td><td><a class="small-action" href="/documents/@document.Id">Transferir</a></td></tr> }
+                </tbody></table></div>
+            }
+        </section>
+        <div class="flow-note"><span class="note-icon">i</span><span>O registo mantém metadados e ligação à entidade. Integrações de assinatura electrónica e validação fiscal não fazem parte desta versão.</span></div>
+    }
+    else if (ModuleKey == "alertas")
+    {
+        <section class="panel workspace-panel">
+            <div class="panel-heading"><div><span class="section-kicker">DOCUMENTOS E MOTORISTAS</span><h2>Validades até 90 dias</h2></div><span class="panel-period">@FilteredExpiryAlerts.Count() ALERTA(S)</span></div>
+            @if (!FilteredExpiryAlerts.Any())
+            {
+                <EmptyState Title="Sem validades próximas" Description="Documentos e cartas de condução vencidos ou com vencimento nos próximos 90 dias aparecerão aqui." />
+            }
+            else
+            {
+                <div class="table-wrap"><table class="data-table"><thead><tr><th>ENTIDADE</th><th>DOCUMENTO</th><th>VALIDADE</th><th>ESTADO</th></tr></thead><tbody>
+                @foreach (var alert in FilteredExpiryAlerts)
+                {
+                    var alertStatus = ExpiryStatus(alert.DaysUntilExpiry);
+                    <tr><td>@alert.EntityType<small class="table-secondary">@alert.EntityId.ToString("N")[..8]</small></td><td><strong class="table-strong">@alert.Description</strong></td><td>@alert.ExpiresOn.ToString("d MMM yyyy", Pt)</td><td><span class="@StatusClass(alertStatus)">@alertStatus</span></td></tr>
+                }
+                </tbody></table></div>
+            }
+            <div class="flow-note"><span class="note-icon">i</span><span>O painel inclui cartas de condução e documentos com data de validade registados. Seguros e inspecções devem ser associados à viatura como documentos; alertas de GPS ou outros sistemas externos não são simulados.</span></div>
+        </section>
+    }
+    else if (ModuleKey == "resumo-motoristas")
+    {
+        <section class="panel workspace-panel">
+            <div class="panel-heading"><div><span class="section-kicker">FRETES ENCERRADOS</span><h2>Resumo por motorista</h2></div><div class="form-field"><label for="summary-month">Período</label><InputDate id="summary-month" class="text-input" TValue="DateOnly" Type="InputDateType.Month" @bind-Value="SummaryMonth" @bind-Value:after="LoadDriverSummaries" /></div></div>
+            @if (!FilteredDriverSummaries.Any())
+            {
+                <EmptyState Title="Sem fretes encerrados neste período" Description="Os valores aparecem após atribuir e encerrar fretes com um motorista." />
+            }
+            else
+            {
+                <div class="table-wrap"><table class="data-table"><thead><tr><th>MOTORISTA</th><th>VÍNCULO</th><th class="align-right">FRETES</th><th class="align-right">VALOR DOS FRETES</th><th class="align-right">PRÉMIOS REGISTADOS</th></tr></thead><tbody>
+                @foreach (var summary in FilteredDriverSummaries)
+                {
+                    <tr><td><strong class="table-strong">@summary.DriverName</strong></td><td>@(summary.IsExternal ? "Prestador" : "Interno")</td><td class="align-right">@summary.FreightCount</td><td class="align-right">@Money(summary.FreightRevenue)</td><td class="align-right">@Money(summary.DriverBonus)</td></tr>
+                }
+                </tbody></table></div>
+            }
+            <div class="flow-note"><span class="note-icon">i</span><span>O relatório usa a data de encerramento e o prémio guardado em cada frete. Não representa pagamentos efectuados nem calcula liquidações fiscais.</span></div>
+        </section>
+    }
+    else if (ModuleKey == "liquidacoes")
+    {
+        <div class="metric-grid mini-metric-grid">
+            <div class="mini-metric"><span>Liquidações registadas</span><strong>@Snapshot.DriverSettlements.Count</strong></div>
+            <div class="mini-metric"><span>Pendentes</span><strong>@Snapshot.DriverSettlements.Count(x => x.Status == "Pendente")</strong></div>
+            <div class="mini-metric"><span>Total líquido pago</span><strong>@Money(Snapshot.DriverSettlements.Where(x => x.Status == "Pago").Sum(x => x.NetAmount))</strong></div>
+        </div>
+        <section class="panel workspace-panel">
+            <div class="panel-heading"><div><span class="section-kicker">PRESTADORES DE SERVIÇOS</span><h2>Histórico de liquidações</h2></div><span class="panel-period">FRETES · DESPESAS · DESCONTOS</span></div>
+            <div class="workspace-toolbar settlement-filters">
+                <select class="text-input" aria-label="Filtrar estado da liquidação" @bind="SettlementStatusFilter"><option value="TODOS">Todos os estados</option><option>Pendente</option><option>Pago</option></select>
+                <select class="text-input" aria-label="Filtrar período da liquidação" @bind="SettlementMonthFilter"><option value="TODOS">Todos os períodos</option>@foreach (var month in SettlementMonths) { <option value="@month">@SettlementMonthLabel(month)</option> }</select>
+            </div>
+            @if (!FilteredSettlements.Any())
+            {
+                <EmptyState Title="Sem liquidações para apresentar" Description="Crie uma liquidação para um prestador com fretes encerrados ainda não liquidados." />
+            }
+            else
+            {
+                <div class="table-wrap"><table class="data-table"><thead><tr><th>REFERÊNCIA / PRESTADOR</th><th>PERÍODO</th><th>FRETES / SALÁRIO</th><th>DESCONTOS</th><th class="align-right">LÍQUIDO</th><th>ESTADO</th><th></th></tr></thead><tbody>
+                @foreach (var settlement in FilteredSettlements)
+                {
+                    <tr>
+                        <td><strong class="table-strong">@settlement.Reference</strong><small class="table-secondary">@settlement.DriverName · @Dash(settlement.Iban)</small></td>
+                        <td>@settlement.PeriodStart.ToString("d MMM yyyy", Pt) – @settlement.PeriodEnd.ToString("d MMM yyyy", Pt)</td>
+                        <td>@Money(settlement.FreightTotal)<small class="table-secondary">Salário provisório: @Money(settlement.ProvisionalSalary)</small></td>
+                        <td>@Money(settlement.FuelDeduction + settlement.MealDeduction + settlement.TotalDeductions)<small class="table-secondary">Imposto suportado pela empresa: @Money(settlement.EmployerTax)</small></td>
+                        <td class="align-right"><strong>@Money(settlement.NetAmount)</strong></td>
+                        <td><span class="@StatusClass(settlement.Status)">@settlement.Status</span></td>
+                        <td class="actions-cell">
+                            <button class="small-action" @onclick="() => OpenSettlementReceipt(settlement.Id)">Recibo</button>
+                            @if (settlement.Status == "Pendente")
+                            { <button class="small-action" @onclick="() => RunAsync(() => ErpService.SetDriverSettlementPaidAsync(settlement.Id, true))">Marcar pago</button> }
+                            else
+                            { <button class="small-action" @onclick="() => RunAsync(() => ErpService.SetDriverSettlementPaidAsync(settlement.Id, false))">Reabrir</button> }
+                        </td>
+                    </tr>
+                }
+                </tbody></table></div>
+            }
+            <div class="flow-note"><span class="note-icon">i</span><span>A taxa provisória de 10% e o imposto de 6,5% reproduzem o cálculo histórico do TMS e não constituem validação fiscal. As despesas de alimentação são abatidas; o imposto é suportado pela empresa.</span></div>
+        </section>
+        <section class="panel workspace-panel secondary-panel bank-print">
+            <div class="panel-heading"><div><span class="section-kicker">TRANSFERÊNCIAS A PREPARAR</span><h2>Listagem para o banco</h2></div><button class="small-action no-print" @onclick="PrintBankList">Imprimir lista</button></div>
+            @if (!PendingBankSettlements.Any()) { <div class="panel-empty-line">Não há liquidações pendentes de pagamento.</div> }
+            else
+            {
+                <div class="table-wrap"><table class="data-table"><thead><tr><th>PRESTADOR</th><th>BANCO / CONTA</th><th>REFERÊNCIA</th><th class="align-right">VALOR</th></tr></thead><tbody>
+                @foreach (var settlement in PendingBankSettlements)
+                { <tr><td><strong class="table-strong">@settlement.DriverName</strong><small class="table-secondary">BI: @Dash(settlement.PersonalId)</small></td><td>@Dash(settlement.BankName)<small class="table-secondary">@Dash(settlement.Iban)</small></td><td>@settlement.Reference</td><td class="align-right"><strong>@Money(settlement.NetAmount)</strong></td></tr> }
+                </tbody></table></div>
+            }
+        </section>
+    }
+    else if (ModuleKey == "auditoria")
+    {
+        <section class="panel workspace-panel">
+            <div class="panel-heading"><div><span class="section-kicker">RASTREABILIDADE</span><h2>Histórico de actividade</h2></div><span class="panel-period">ÚLTIMOS @Snapshot.AuditRecords.Count EVENTOS</span></div>
+            @if (!Snapshot.AuditRecords.Any()) { <EmptyState Title="O histórico começará com a primeira operação" Description="Criações, aprovações, movimentos de stock e efeitos financeiros ficam associados ao utilizador." /> }
+            else
+            {
+                <div class="table-wrap"><table class="data-table"><thead><tr><th>MOMENTO</th><th>ACÇÃO</th><th>ENTIDADE</th><th>DETALHE</th><th>UTILIZADOR</th></tr></thead><tbody>
+                @foreach (var audit in Snapshot.AuditRecords.Where(x => Matches(x.Action, x.EntityType, x.Summary, x.UserId)))
+                { <tr><td>@Date(audit.CreatedAt)</td><td><span class="status-pill status-blue">@audit.Action</span></td><td>@audit.EntityType<small class="table-secondary">@audit.EntityId.ToString("N")[..8]</small></td><td>@audit.Summary</td><td>@audit.UserId</td></tr> }
+                </tbody></table></div>
+            }
+        </section>
+    }
+    else if (ModuleKey == "utilizadores")
+    {
+        <section class="panel workspace-panel"><div class="panel-heading"><div><span class="section-kicker">ACESSO EMPRESARIAL</span><h2>Utilizadores e permissões</h2></div><span class="panel-period">POR MÓDULO</span></div>
+            <p class="panel-description">A conta proprietária mantém acesso total. Para cada utilizador, active visualização e, quando necessário, edição no módulo correspondente.</p>
+            @if (Users.Count == 0) { <div class="panel-empty-line">Não existem contas associadas ao espaço de trabalho.</div> }
+            else
+            {
+                <div class="table-wrap"><table class="data-table"><thead><tr><th>UTILIZADOR</th><th>MÓDULO</th><th>VER</th><th>EDITAR</th></tr></thead><tbody>
+                @foreach (var user in Users)
+                {
+                    @foreach (var module in PermissionModules)
+                    {
+                        var permission = Permissions.FirstOrDefault(x => x.UserId == user.Id && x.ModuleKey == module.Key);
+                        <tr><td><strong class="table-strong">@user.Email</strong></td><td>@module.Label</td><td><input type="checkbox" checked="@(permission?.CanView == true)" @onchange="args => SavePermission(user.Id, module.Key, args.Value is true, permission?.CanEdit == true)" /></td><td><input type="checkbox" checked="@(permission?.CanEdit == true)" @onchange="args => SavePermission(user.Id, module.Key, permission?.CanView == true, args.Value is true)" /></td></tr>
+                    }
+                }
+                </tbody></table></div>
+            }
+        </section>
+    }
+}
+
+@if (Snapshot is not null && !string.IsNullOrEmpty(ModalMode))
+{
+    <div class="modal-backdrop" @onclick="CloseModal">
+        <section class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="modal-title" @onclick:stopPropagation>
+            <div class="modal-heading"><div><span class="section-kicker">SARES-ERP</span><h2 id="modal-title">@ModalTitle</h2></div><button class="modal-close" type="button" @onclick="CloseModal" aria-label="Fechar">×</button></div>
+            @if (!string.IsNullOrEmpty(Error)) { <div class="form-alert" role="alert">@Error</div> }
+
+            @if (ModalMode == "customer")
+            {
+                <EditForm Model="CustomerDraft" OnValidSubmit="SaveCustomer" FormName="customer-form">
+                    <div class="form-grid"><div class="form-field span-two"><label>Nome ou razão social</label><InputText class="text-input" @bind-Value="CustomerDraft.Name" /></div><div class="form-field"><label>NIF <span class="optional">opcional</span></label><InputText class="text-input" @bind-Value="CustomerDraft.TaxNumber" /></div><div class="form-field"><label>Contacto telefónico</label><InputText class="text-input" @bind-Value="CustomerDraft.Phone" /></div><div class="form-field span-two"><label>E-mail</label><InputText class="text-input" @bind-Value="CustomerDraft.Email" /></div></div>
+                    <ModalActions OnCancel="CloseModal" />
+                </EditForm>
+            }
+            else if (ModalMode == "workorder-line")
+            {
+                <EditForm Model="WorkOrderLineDraft" OnValidSubmit="SaveWorkOrderLine" FormName="workorder-line-form">
+                    <div class="form-grid">
+                        <div class="form-field"><label>Tipo</label><InputSelect class="text-input" @bind-Value="WorkOrderLineDraft.Type"><option>Peça</option><option>Serviço</option></InputSelect></div>
+                        <div class="form-field"><label>Quantidade</label><InputNumber class="text-input" @bind-Value="WorkOrderLineDraft.Quantity" /></div>
+                        <div class="form-field span-two"><label>Descrição</label><InputText class="text-input" @bind-Value="WorkOrderLineDraft.Description" /></div>
+                        <div class="form-field"><label>Custo unitário (Kz)</label><InputNumber class="text-input" @bind-Value="WorkOrderLineDraft.UnitCost" /></div>
+                        <div class="form-field"><label>Fornecedor <span class="optional">opcional</span></label><InputSelect class="text-input" @bind-Value="WorkOrderLineDraft.SupplierId"><option value="">Sem fornecedor</option>@foreach (var supplier in Snapshot.Suppliers) { <option value="@supplier.Id">@supplier.Name</option> }</InputSelect></div>
+                    </div>
+                    <ModalActions OnCancel="CloseModal" />
+                </EditForm>
+            }
+            else if (ModalMode == "expense-invoice")
+            {
+                <EditForm Model="ExpenseInvoiceDraft" OnValidSubmit="SaveExpenseInvoice" FormName="expense-invoice-form">
+                    <div class="form-grid">
+                        <div class="form-field span-two"><label>Fornecedor</label><InputSelect class="text-input" @bind-Value="ExpenseInvoiceDraft.SupplierId"><option value="@Guid.Empty">Seleccionar fornecedor</option>@foreach (var supplier in Snapshot.Suppliers) { <option value="@supplier.Id">@supplier.Name</option> }</InputSelect></div>
+                        <div class="form-field"><label>Referência da factura</label><InputText class="text-input" @bind-Value="ExpenseInvoiceDraft.Reference" /></div>
+                        <div class="form-field"><label>Valor (Kz)</label><InputNumber class="text-input" @bind-Value="ExpenseInvoiceDraft.Amount" /></div>
+                        <div class="form-field"><label>Emissão</label><InputDate class="text-input" @bind-Value="ExpenseInvoiceDraft.IssueDate" /></div>
+                        <div class="form-field"><label>Data limite</label><InputDate class="text-input" @bind-Value="ExpenseInvoiceDraft.DueDate" /></div>
+                        <div class="form-field span-two"><label>Descrição</label><InputText class="text-input" @bind-Value="ExpenseInvoiceDraft.Description" /></div>
+                    </div>
+                    <ModalActions OnCancel="CloseModal" Disabled="Snapshot.Suppliers.Count == 0" />
+                </EditForm>
+            }
+            else if (ModalMode == "supplier-payment")
+            {
+                <EditForm Model="SupplierPaymentDraft" OnValidSubmit="SaveSupplierPayment" FormName="supplier-payment-form">
+                    <div class="payment-context"><span>Factura seleccionada</span><strong>@Snapshot.ExpenseInvoices.FirstOrDefault(x => x.Id == SelectedExpenseInvoiceId)?.Reference</strong></div>
+                    <div class="form-grid"><div class="form-field"><label>Valor pago (Kz)</label><InputNumber class="text-input" @bind-Value="SupplierPaymentDraft.Amount" /></div><div class="form-field"><label>Data</label><InputDate class="text-input" @bind-Value="SupplierPaymentDraft.Date" /></div><div class="form-field span-two"><label>Referência / operação</label><InputText class="text-input" @bind-Value="SupplierPaymentDraft.Reference" /></div></div>
+                    <ModalActions OnCancel="CloseModal" />
+                </EditForm>
+            }
+            else if (ModalMode == "back-to-back")
+            {
+                <EditForm Model="BackToBackDraft" OnValidSubmit="SaveBackToBack" FormName="back-to-back-form">
+                    <p class="modal-description">A factura do cliente deve estar integralmente recebida. O pagamento ao fornecedor permanece controlado por este contrato.</p>
+                    <div class="form-grid">
+                        <div class="form-field"><label>Referência</label><InputText class="text-input" @bind-Value="BackToBackDraft.Reference" /></div>
+                        <div class="form-field"><label>Fornecedor</label><InputSelect class="text-input" @bind-Value="BackToBackDraft.SupplierId"><option value="@Guid.Empty">Seleccionar fornecedor</option>@foreach (var supplier in Snapshot.Suppliers) { <option value="@supplier.Id">@supplier.Name</option> }</InputSelect></div>
+                        <div class="form-field span-two"><label>Factura do cliente já recebida</label><InputSelect class="text-input" @bind-Value="BackToBackDraft.CustomerInvoiceId"><option value="@Guid.Empty">Seleccionar factura</option>@foreach (var invoice in Snapshot.Invoices.Where(x => x.Status == "Liquidada")) { <option value="@invoice.Id">@invoice.Reference · @CustomerName(invoice.CustomerId)</option> }</InputSelect></div>
+                        <div class="form-field span-two"><label>Factura de despesa</label><InputSelect class="text-input" @bind-Value="BackToBackDraft.ExpenseInvoiceId"><option value="@Guid.Empty">Seleccionar factura</option>@foreach (var invoice in Snapshot.ExpenseInvoices.Where(x => x.SupplierId == BackToBackDraft.SupplierId)) { <option value="@invoice.Id">@invoice.Reference · @Money(invoice.Amount)</option> }</InputSelect></div>
+                        <div class="form-field span-two"><label>Valor back-to-back (Kz)</label><InputNumber class="text-input" @bind-Value="BackToBackDraft.Amount" /></div>
+                    </div>
+                    <ModalActions OnCancel="CloseModal" />
+                </EditForm>
+            }
+            else if (ModalMode == "supplier")
+            {
+                <EditForm Model="SupplierDraft" OnValidSubmit="SaveSupplier" FormName="supplier-form">
+                    <div class="form-grid"><div class="form-field span-two"><label>Nome ou razão social</label><InputText class="text-input" @bind-Value="SupplierDraft.Name" /></div><div class="form-field"><label>NIF <span class="optional">opcional</span></label><InputText class="text-input" @bind-Value="SupplierDraft.TaxNumber" /></div><div class="form-field"><label>Contacto telefónico</label><InputText class="text-input" @bind-Value="SupplierDraft.Phone" /></div><div class="form-field"><label>Contacto responsável</label><InputText class="text-input" @bind-Value="SupplierDraft.ContactPerson" /></div><div class="form-field"><label>E-mail</label><InputText class="text-input" @bind-Value="SupplierDraft.Email" /></div><div class="form-field span-two"><label>Morada</label><InputText class="text-input" @bind-Value="SupplierDraft.Address" /></div><div class="form-field"><label>Banco</label><InputText class="text-input" @bind-Value="SupplierDraft.BankName" /></div><div class="form-field"><label>IBAN</label><InputText class="text-input" @bind-Value="SupplierDraft.Iban" /></div><div class="form-field span-two"><label>Prazo de pagamento (dias)</label><InputNumber class="text-input" @bind-Value="SupplierDraft.PaymentTermDays" /></div></div>
+                    <ModalActions OnCancel="CloseModal" />
+                </EditForm>
+            }
+            else if (ModalMode == "vehicle")
+            {
+                <EditForm Model="VehicleDraft" OnValidSubmit="SaveVehicle" FormName="vehicle-form">
+                    <div class="form-grid"><div class="form-field"><label>Matrícula / identificação</label><InputText class="text-input" @bind-Value="VehicleDraft.Registration" /></div><div class="form-field"><label>Tipo de viatura</label><InputSelect class="text-input" @bind-Value="VehicleDraft.Type"><option value="">Seleccionar tipo</option><option>Camião</option><option>Camião-cisterna</option><option>Tractor</option><option>Reboque</option><option>Semi-reboque</option><option>Outro</option></InputSelect></div><div class="form-field"><label>Marca / modelo</label><InputText class="text-input" @bind-Value="VehicleDraft.Model" /></div><div class="form-field"><label>Modalidade</label><InputSelect class="text-input" @bind-Value="VehicleDraft.Ownership"><option>Própria</option><option>Aluguer</option><option>Leasing</option><option>Subcontratação</option></InputSelect></div><div class="form-field"><label>Ano</label><InputNumber class="text-input" @bind-Value="VehicleDraft.Year" /></div><div class="form-field"><label>VIN</label><InputText class="text-input" @bind-Value="VehicleDraft.Vin" /></div><div class="form-field"><label>Chassis</label><InputText class="text-input" @bind-Value="VehicleDraft.ChassisNumber" /></div><div class="form-field"><label>Quilometragem</label><InputNumber class="text-input" @bind-Value="VehicleDraft.OdometerKm" /></div><div class="form-field"><label>Aquisição</label><InputDate class="text-input" @bind-Value="VehicleDraft.AcquisitionDate" /></div><div class="form-field"><label>Seguro até</label><InputDate class="text-input" @bind-Value="VehicleDraft.InsuranceExpiresOn" /></div><div class="form-field"><label>Inspecção até</label><InputDate class="text-input" @bind-Value="VehicleDraft.InspectionExpiresOn" /></div><div class="form-field"><label>Local actual</label><InputText class="text-input" @bind-Value="VehicleDraft.CurrentLocation" /></div><div class="form-field span-two"><label>Notas</label><InputTextArea class="text-input text-area" @bind-Value="VehicleDraft.Notes" /></div><div class="form-field checkbox-field"><label><InputCheckbox @bind-Value="VehicleDraft.IsOperational" /> Operacional</label></div></div>
+                    <ModalActions OnCancel="CloseModal" />
+                </EditForm>
+            }
+            else if (ModalMode == "employee")
+            {
+                <EditForm Model="EmployeeDraft" OnValidSubmit="SaveEmployee" FormName="employee-form">
+                    <div class="form-grid"><div class="form-field span-two"><label>Nome completo</label><InputText class="text-input" @bind-Value="EmployeeDraft.Name" /></div><div class="form-field"><label>Departamento</label><InputText class="text-input" @bind-Value="EmployeeDraft.Department" /></div><div class="form-field"><label>Função</label><InputText class="text-input" @bind-Value="EmployeeDraft.JobTitle" /></div></div>
+                    <ModalActions OnCancel="CloseModal" />
+                </EditForm>
+            }
+            else if (ModalMode == "driver")
+            {
+                <EditForm Model="DriverDraft" OnValidSubmit="SaveDriver" FormName="driver-form">
+                    <div class="form-grid"><div class="form-field span-two"><label>Nome completo</label><InputText class="text-input" @bind-Value="DriverDraft.Name" /></div><div class="form-field"><label>Tipo</label><InputSelect class="text-input" @bind-Value="DriverDraft.IsExternal"><option value="false">Motorista interno</option><option value="true">Prestador externo</option></InputSelect></div><div class="form-field"><label>Validade da carta</label><InputDate class="text-input" @bind-Value="DriverDraft.LicenceExpiresOn" /></div><div class="form-field"><label>Categoria da carta</label><InputText class="text-input" @bind-Value="DriverDraft.LicenceCategory" /></div><div class="form-field"><label>BI / documento de identificação</label><InputText class="text-input" @bind-Value="DriverDraft.PersonalId" /></div><div class="form-field"><label>Banco</label><InputText class="text-input" @bind-Value="DriverDraft.BankName" /></div><div class="form-field"><label>IBAN / conta bancária</label><InputText class="text-input" @bind-Value="DriverDraft.Iban" /></div><div class="form-field"><label>Contacto telefónico</label><InputText class="text-input" @bind-Value="DriverDraft.Phone" /></div>@if (!DriverDraft.IsExternal && Snapshot.Employees.Count > 0) { <div class="form-field span-two"><label>Trabalhador associado</label><InputSelect class="text-input" @bind-Value="DriverDraft.EmployeeId"><option value="">Seleccionar trabalhador</option>@foreach (var employee in Snapshot.Employees) { <option value="@employee.Id">@employee.Name</option> }</InputSelect></div> }<div class="form-field checkbox-field"><label><InputCheckbox @bind-Value="DriverDraft.IsAvailable" /> Disponível para atribuição</label></div></div>
+                    <ModalActions OnCancel="CloseModal" />
+                </EditForm>
+            }
+            else if (ModalMode == "settlement")
+            {
+                <EditForm Model="SettlementDraft" OnValidSubmit="SaveDriverSettlement" FormName="driver-settlement-form">
+                    <div class="form-grid">
+                        <div class="form-field span-two"><label>Prestador de serviços</label><InputSelect class="text-input" @bind-Value="SettlementDraft.DriverId" @bind-Value:after="UpdateSettlementPreview"><option value="@Guid.Empty">Seleccionar prestador</option>@foreach (var driver in ExternalDrivers) { <option value="@driver.Id">@driver.Name</option> }</InputSelect></div>
+                        <div class="form-field"><label>Data de início</label><InputDate class="text-input" @bind-Value="SettlementDraft.PeriodStart" @bind-Value:after="UpdateSettlementPreview" /></div>
+                        <div class="form-field"><label>Data de fim</label><InputDate class="text-input" @bind-Value="SettlementDraft.PeriodEnd" @bind-Value:after="UpdateSettlementPreview" /></div>
+                    </div>
+                    @if (SettlementPreview is not null)
+                    {
+                        <div class="payment-context"><span>Prestador</span><strong>@SettlementPreview.DriverName</strong><small>BI: @Dash(SettlementPreview.PersonalId) · IBAN: @Dash(SettlementPreview.Iban) · Banco: @Dash(SettlementPreview.BankName)</small></div>
+                        <div class="table-wrap settlement-freights"><table class="data-table"><thead><tr><th>FRETE / CLIENTE</th><th>ITINERÁRIO</th><th>ENCERRADO</th><th class="align-right">VALOR</th></tr></thead><tbody>
+                        @foreach (var freight in SettlementPreview.Freights)
+                        { <tr><td><strong class="table-strong">@freight.Reference</strong><small class="table-secondary">@freight.CustomerName</small></td><td>@freight.Route</td><td>@freight.ClosedAt?.ToLocalTime().ToString("d MMM yyyy", Pt)</td><td class="align-right">@Money(freight.Revenue)</td></tr> }
+                        </tbody></table></div>
+                        @if (SettlementPreview.Freights.Count == 0) { <div class="empty-inline">Não há fretes concluídos e ainda não liquidados neste período.</div> }
+                        <div class="settlement-calculation">
+                            <div><span>Total dos fretes</span><strong>@Money(SettlementPreview.FreightTotal)</strong></div>
+                            <div><label>Combustível (automático, editável)<InputNumber class="text-input" @bind-Value="SettlementDraft.FuelDeduction" /></label><strong>− @Money(SettlementDraft.FuelDeduction)</strong></div>
+                            <div><span>Alimentação (automática)</span><strong>− @Money(SettlementPreview.MealDeduction)</strong></div>
+                            <div><span>Total líquido dos fretes</span><strong>@Money(SettlementNetFreightTotal)</strong></div>
+                            <div><span>Salário provisório · 10%</span><strong>@Money(SettlementProvisionalSalary)</strong></div>
+                            <div><span>Imposto histórico · suportado pela empresa</span><strong>@Money(SettlementEmployerTax)</strong></div>
+                            <div class="settlement-total"><span>Total líquido a receber</span><strong>@Money(SettlementNetAmount)</strong></div>
+                        </div>
+                        <div class="settlement-deductions">
+                            <div class="panel-heading"><div><span class="section-kicker">ADIANTAMENTOS E OUTROS</span><h3>Descontos discriminados</h3></div><button type="button" class="small-action" @onclick="AddSettlementDeduction">Adicionar desconto +</button></div>
+                            @foreach (var deduction in SettlementDraft.Deductions)
+                            {
+                                <div class="settlement-deduction-row"><InputText class="text-input" placeholder="Descrição" @bind-Value="deduction.Description" /><InputText class="text-input" placeholder="Data / referência" @bind-Value="deduction.Reference" /><InputNumber class="text-input" placeholder="Valor (Kz)" @bind-Value="deduction.Amount" /><button type="button" class="small-action" @onclick="() => RemoveSettlementDeduction(deduction)">×</button></div>
+                            }
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="empty-inline">Seleccione um prestador e um intervalo de datas válido para pré-visualizar os valores.</div>
+                    }
+                    <ModalActions OnCancel="CloseModal" Disabled="SettlementPreview is null || SettlementPreview.Freights.Count == 0" />
+                </EditForm>
+            }
+            else if (ModalMode == "driver-expense")
+            {
+                <EditForm Model="DriverExpenseDraft" OnValidSubmit="SaveDriverExpense" FormName="driver-expense-form">
+                    <div class="form-grid">
+                        <div class="form-field span-two"><label>Prestador</label><InputSelect class="text-input" @bind-Value="DriverExpenseDraft.DriverId"><option value="@Guid.Empty">Seleccionar prestador</option>@foreach (var driver in ExternalDrivers) { <option value="@driver.Id">@driver.Name</option> }</InputSelect></div>
+                        <div class="form-field"><label>Data</label><InputDate class="text-input" @bind-Value="DriverExpenseDraft.Date" /></div>
+                        <div class="form-field"><label>Categoria</label><InputSelect class="text-input" @bind-Value="DriverExpenseDraft.Category"><option>Alimentação</option><option>Portagens</option><option>Avarias</option><option>Gasosas</option><option>Multas</option><option>Outras</option></InputSelect></div>
+                        <div class="form-field"><label>Valor (Kz)</label><InputNumber class="text-input" @bind-Value="DriverExpenseDraft.Amount" /></div>
+                        <div class="form-field"><label>Viatura <span class="optional">opcional</span></label><InputSelect class="text-input" @bind-Value="DriverExpenseDraft.VehicleId"><option value="">Não indicada</option>@foreach (var vehicle in Snapshot.Vehicles) { <option value="@vehicle.Id">@vehicle.Registration</option> }</InputSelect></div>
+                        <div class="form-field span-two"><label>Descrição / comprovativo</label><InputText class="text-input" @bind-Value="DriverExpenseDraft.Description" /></div>
+                    </div>
+                    <p class="modal-description">Alimentação é abatida automaticamente uma única vez na liquidação do período. As outras categorias ficam registadas como custos da empresa e não reduzem o pagamento ao prestador.</p>
+                    <ModalActions OnCancel="CloseModal" Disabled="!ExternalDrivers.Any()" />
+                </EditForm>
+            }
+            else if (ModalMode == "attendance")
+            {
+                <EditForm Model="AttendanceDraft" OnValidSubmit="SaveAttendance" FormName="attendance-form">
+                    <div class="form-grid">
+                        <div class="form-field span-two"><label>Trabalhador</label><InputSelect class="text-input" @bind-Value="AttendanceDraft.EmployeeId"><option value="@Guid.Empty">Seleccionar trabalhador</option>@foreach (var employee in Snapshot.Employees.OrderBy(x => x.Name)) { <option value="@employee.Id">@employee.Name</option> }</InputSelect></div>
+                        <div class="form-field"><label>Mês</label><InputDate TValue="DateTime" class="text-input" Type="InputDateType.Month" @bind-Value="AttendanceDraft.MonthDate" /></div>
+                        <div class="form-field"><label>Dias trabalhados</label><InputNumber class="text-input" @bind-Value="AttendanceDraft.WorkDays" /></div>
+                        <div class="form-field"><label>Faltas justificadas</label><InputNumber class="text-input" @bind-Value="AttendanceDraft.JustifiedAbsences" /></div>
+                        <div class="form-field"><label>Faltas injustificadas</label><InputNumber class="text-input" @bind-Value="AttendanceDraft.UnjustifiedAbsences" /></div>
+                        <div class="form-field"><label>Data da falta <span class="optional">obrigatória se houver faltas</span></label><InputDate TValue="DateOnly?" class="text-input" @bind-Value="AttendanceDraft.AbsenceDate" /></div>
+                        <div class="form-field"><label>Horas extraordinárias</label><InputNumber class="text-input" @bind-Value="AttendanceDraft.OvertimeHours" /></div>
+                    </div>
+                    <p class="modal-description">O apontamento é único por trabalhador e mês. Ao substituir um registo existente, os valores anteriores são actualizados e ficam auditados.</p>
+                    <ModalActions OnCancel="CloseModal" Disabled="Snapshot.Employees.Count == 0" />
+                </EditForm>
+            }
+            else if (ModalMode == "payroll")
+            {
+                <EditForm Model="PayrollDraft" OnValidSubmit="SavePayroll" FormName="payroll-form">
+                    <div class="form-grid">
+                        <div class="form-field span-two"><label>Trabalhador</label><InputSelect class="text-input" @bind-Value="PayrollDraft.EmployeeId"><option value="@Guid.Empty">Seleccionar trabalhador</option>@foreach (var employee in Snapshot.Employees.OrderBy(x => x.Name)) { <option value="@employee.Id">@employee.Name</option> }</InputSelect></div>
+                        <div class="form-field"><label>Período (AAAA-MM)</label><InputText class="text-input" @bind-Value="PayrollDraft.Period" /></div>
+                        <div class="form-field"><label>Salário base (Kz)</label><InputNumber class="text-input" @bind-Value="PayrollDraft.BaseSalary" /></div>
+                        <div class="form-field span-two"><label>Outros proventos explícitos (Kz)</label><InputNumber class="text-input" @bind-Value="PayrollDraft.OtherEarnings" /></div>
+                    </div>
+                    <p class="modal-description">Os descontos activos serão aplicados até ao menor valor entre a parcela mensal e o saldo disponível. Não são calculados IRT, INSS ou outros encargos.</p>
+                    <ModalActions OnCancel="CloseModal" Disabled="Snapshot.Employees.Count == 0" />
+                </EditForm>
+            }
+            else if (ModalMode == "allowance")
+            {
+                <EditForm Model="AllowanceDraft" OnValidSubmit="SaveAllowance" FormName="allowance-form">
+                    <div class="form-grid">
+                        <div class="form-field span-two"><label>Trabalhador</label><InputSelect class="text-input" @bind-Value="AllowanceDraft.EmployeeId"><option value="@Guid.Empty">Seleccionar trabalhador</option>@foreach (var employee in Snapshot.Employees.OrderBy(x => x.Name)) { <option value="@employee.Id">@employee.Name</option> }</InputSelect></div>
+                        <div class="form-field"><label>Tipo</label><InputSelect class="text-input" @bind-Value="AllowanceDraft.Type"><option>Férias</option><option>Natal</option></InputSelect></div>
+                        <div class="form-field"><label>Período (AAAA-MM)</label><InputText class="text-input" @bind-Value="AllowanceDraft.Period" /></div>
+                        <div class="form-field span-two"><label>Valor aprovado (Kz)</label><InputNumber class="text-input" @bind-Value="AllowanceDraft.Amount" /></div>
+                    </div>
+                    <ModalActions OnCancel="CloseModal" Disabled="Snapshot.Employees.Count == 0" />
+                </EditForm>
+            }
+            else if (ModalMode == "vacation")
+            {
+                <EditForm Model="VacationDraft" OnValidSubmit="SaveVacation" FormName="vacation-form">
+                    <div class="form-grid">
+                        <div class="form-field span-two"><label>Trabalhador</label><InputSelect class="text-input" @bind-Value="VacationDraft.EmployeeId"><option value="@Guid.Empty">Seleccionar trabalhador</option>@foreach (var employee in Snapshot.Employees.OrderBy(x => x.Name)) { <option value="@employee.Id">@employee.Name</option> }</InputSelect></div>
+                        <div class="form-field"><label>Início</label><InputDate class="text-input" @bind-Value="VacationDraft.StartDate" /></div>
+                        <div class="form-field"><label>Fim</label><InputDate class="text-input" @bind-Value="VacationDraft.EndDate" /></div>
+                        <div class="form-field"><label>Dias</label><InputNumber class="text-input" @bind-Value="VacationDraft.Days" /></div>
+                        <div class="form-field span-two"><label>Notas <span class="optional">opcional</span></label><InputText class="text-input" @bind-Value="VacationDraft.Notes" /></div>
+                    </div>
+                    <p class="modal-description">Os dias devem corresponder ao intervalo inclusive. Não são aplicadas regras legais de duração ou acumulação.</p>
+                    <ModalActions OnCancel="CloseModal" Disabled="Snapshot.Employees.Count == 0" />
+                </EditForm>
+            }
+            else if (ModalMode == "deduction")
+            {
+                <EditForm Model="DeductionDraft" OnValidSubmit="SaveDeduction" FormName="deduction-form">
+                    <div class="form-grid">
+                        <div class="form-field span-two"><label>Trabalhador</label><InputSelect class="text-input" @bind-Value="DeductionDraft.EmployeeId"><option value="@Guid.Empty">Seleccionar trabalhador</option>@foreach (var employee in Snapshot.Employees.OrderBy(x => x.Name)) { <option value="@employee.Id">@employee.Name</option> }</InputSelect></div>
+                        <div class="form-field span-two"><label>Descrição</label><InputText class="text-input" @bind-Value="DeductionDraft.Description" /></div>
+                        <div class="form-field"><label>Valor original (Kz)</label><InputNumber class="text-input" @bind-Value="DeductionDraft.OriginalAmount" /></div>
+                        <div class="form-field"><label>Parcela mensal (Kz)</label><InputNumber class="text-input" @bind-Value="DeductionDraft.MonthlyAmount" /></div>
+                        <div class="form-field span-two"><label>Início (AAAA-MM)</label><InputText class="text-input" @bind-Value="DeductionDraft.StartPeriod" /></div>
+                    </div>
+                    <ModalActions OnCancel="CloseModal" Disabled="Snapshot.Employees.Count == 0" />
+                </EditForm>
+            }
+            else if (ModalMode == "receipt" && SelectedSettlement is not null)
+            {
+                <div class="receipt-print">
+                    <div class="receipt-brand"><strong>SARES-ERP</strong><span>RECIBO DE LIQUIDAÇÃO DE PRESTADOR</span></div>
+                    <div class="receipt-parties"><div><small>PRESTADOR</small><strong>@SelectedSettlement.DriverName</strong><span>BI: @Dash(SelectedSettlement.PersonalId)</span></div><div><small>REFERÊNCIA / ESTADO</small><strong>@SelectedSettlement.Reference</strong><span>@SelectedSettlement.Status</span></div></div>
+                    <div class="receipt-parties"><div><small>PERÍODO</small><strong>@SelectedSettlement.PeriodStart.ToString("d MMM yyyy", Pt) – @SelectedSettlement.PeriodEnd.ToString("d MMM yyyy", Pt)</strong><span>Banco: @Dash(SelectedSettlement.BankName)</span></div><div><small>CONTA</small><strong>@Dash(SelectedSettlement.Iban)</strong><span>@(SelectedSettlement.PaidAt.HasValue ? $"Pago em {Date(SelectedSettlement.PaidAt.Value)}" : "Pagamento pendente")</span></div></div>
+                    <div class="table-wrap"><table class="data-table"><thead><tr><th>DESCRIÇÃO</th><th class="align-right">VALOR</th></tr></thead><tbody>
+                        <tr><td>Fretes encerrados</td><td class="align-right">@Money(SelectedSettlement.FreightTotal)</td></tr>
+                        <tr><td>Combustível / alimentação</td><td class="align-right">− @Money(SelectedSettlement.FuelDeduction + SelectedSettlement.MealDeduction)</td></tr>
+                        <tr><td>Salário provisório</td><td class="align-right">@Money(SelectedSettlement.ProvisionalSalary)</td></tr>
+                        <tr><td>Imposto suportado pela empresa</td><td class="align-right">@Money(SelectedSettlement.EmployerTax)</td></tr>
+                        @foreach (var deduction in Snapshot.DriverSettlementDeductions.Where(x => x.SettlementId == SelectedSettlement.Id))
+                        { <tr><td>@deduction.Description <small class="table-secondary">@Dash(deduction.Reference)</small></td><td class="align-right">− @Money(deduction.Amount)</td></tr> }
+                        <tr class="receipt-net"><td>Total líquido a receber</td><td class="align-right">@Money(SelectedSettlement.NetAmount)</td></tr>
+                    </tbody></table></div>
+                    <p class="receipt-note">Taxas e cálculos reproduzem o procedimento histórico do TMS e não constituem validação fiscal.</p>
+                </div>
+                <div class="modal-actions no-print"><button class="secondary-button" type="button" @onclick="CloseModal">Fechar</button><button class="primary-button" type="button" @onclick="PrintSettlementReceipt">Imprimir recibo <span>⎙</span></button></div>
+            }
+            else if (ModalMode == "freight")
+            {
+                <EditForm Model="FreightDraft" OnValidSubmit="SaveFreight" FormName="freight-form">
+                    <div class="form-grid">
+                        <div class="form-field"><label>Referência</label><InputText class="text-input" @bind-Value="FreightDraft.Reference" /></div>
+                        <div class="form-field"><label>Cliente</label><InputSelect class="text-input" @bind-Value="FreightDraft.CustomerId" @bind-Value:after="ResetFreightRoute"><option value="@Guid.Empty">Seleccionar cliente</option>@foreach (var customer in Snapshot.Customers) { <option value="@customer.Id">@customer.Name</option> }</InputSelect></div>
+                        <div class="form-field span-two"><label>Rota e tarifa <span class="optional">opcional</span></label><InputSelect class="text-input" @bind-Value="FreightDraft.FreightRouteId" @bind-Value:after="ApplyFreightRoute"><option value="">Itinerário manual</option>@foreach (var route in SelectedCustomerRoutes) { <option value="@route.Id">@route.Itinerary · @Money(route.FreightPrice)</option> }</InputSelect><small class="field-hint">Uma rota activa preenche origem, destino, carga e tarifa negociada.</small></div>
+                        <div class="form-field"><label>Origem</label><InputText class="text-input" @bind-Value="FreightDraft.Origin" /></div>
+                        <div class="form-field"><label>Destino</label><InputText class="text-input" @bind-Value="FreightDraft.Destination" /></div>
+                        <div class="form-field span-two"><label>Descrição da carga</label><InputText class="text-input" @bind-Value="FreightDraft.CargoDescription" /></div>
+                        <div class="form-field"><label>Valor do serviço (Kz)</label><InputNumber class="text-input" @bind-Value="FreightDraft.Revenue" /></div>
+                    </div>
+                    <ModalActions OnCancel="CloseModal" />
+                </EditForm>
+            }
+            else if (ModalMode == "route")
+            {
+                <EditForm Model="RouteDraft" OnValidSubmit="SaveRoute" FormName="route-form">
+                    <div class="form-grid">
+                        <div class="form-field"><label>Cliente</label><InputSelect class="text-input" @bind-Value="RouteDraft.CustomerId"><option value="@Guid.Empty">Seleccionar cliente</option>@foreach (var customer in Snapshot.Customers) { <option value="@customer.Id">@customer.Name</option> }</InputSelect></div>
+                        <div class="form-field"><label>Tipo de trajecto</label><InputSelect class="text-input" @bind-Value="RouteDraft.TripType"><option value="INTERPROVINCIAL">Interprovincial · prestador</option><option value="INTERNO">Interno · Luanda</option></InputSelect></div>
+                        <div class="form-field"><label>Tipo de carga</label><InputSelect class="text-input" @bind-Value="RouteDraft.CargoType"><option>Contentorizada 20'</option><option>Contentorizada 40'</option><option>Carga Geral</option><option>Carga Granel</option></InputSelect></div>
+                        <div class="form-field"><label>Local de carga</label><InputText class="text-input" @bind-Value="RouteDraft.LoadLocation" /></div>
+                        <div class="form-field"><label>Local de descarga</label><InputText class="text-input" @bind-Value="RouteDraft.UnloadLocation" /></div>
+                        <div class="form-field"><label>Local de retorno <span class="optional">opcional</span></label><InputText class="text-input" @bind-Value="RouteDraft.ReturnLocation" /></div>
+                        <div class="form-field span-two"><label>Itinerário</label><InputText class="text-input" @bind-Value="RouteDraft.Itinerary" /></div>
+                        <div class="form-field"><label>Distância de ida (km)</label><InputNumber class="text-input" @bind-Value="RouteDraft.DistanceOutKm" /></div>
+                        <div class="form-field"><label>Distância de volta (km)</label><InputNumber class="text-input" @bind-Value="RouteDraft.DistanceReturnKm" /></div>
+                        <div class="form-field"><label>Preço do frete (Kz)</label><InputNumber class="text-input" @bind-Value="RouteDraft.FreightPrice" /></div>
+                        <div class="form-field"><label>Prémio interno do motorista (Kz)</label><InputNumber class="text-input" @bind-Value="RouteDraft.InternalDriverBonus" /></div>
+                        <div class="form-field"><label>Estado</label><InputSelect class="text-input" @bind-Value="RouteDraft.IsActive"><option value="true">Activa</option><option value="false">Inactiva</option></InputSelect></div>
+                        <div class="form-field span-two"><label>Observações <span class="optional">opcional</span></label><InputTextArea class="text-input text-area" @bind-Value="RouteDraft.Notes" /></div>
+                    </div>
+                    <ModalActions OnCancel="CloseModal" />
+                </EditForm>
+            }
+            else if (ModalMode == "plan")
+            {
+                <EditForm Model="PlanDraft" OnValidSubmit="SavePlan" FormName="plan-form">
+                    <p class="modal-description">A atribuição valida novamente a disponibilidade da viatura e do motorista.</p>
+                    <div class="form-field"><label>Viatura</label><InputSelect class="text-input" @bind-Value="PlanDraft.VehicleId"><option value="@Guid.Empty">Seleccionar viatura</option>@foreach (var vehicle in Snapshot.Vehicles.Where(x => x.IsOperational && !x.InMaintenance)) { <option value="@vehicle.Id">@vehicle.Registration · @vehicle.Type</option> }</InputSelect></div>
+                    <div class="form-field"><label>Motorista</label><InputSelect class="text-input" @bind-Value="PlanDraft.DriverId"><option value="@Guid.Empty">Seleccionar motorista</option>@foreach (var driver in Snapshot.Drivers.Where(x => x.IsAvailable)) { <option value="@driver.Id">@driver.Name</option> }</InputSelect></div>
+                    <ModalActions OnCancel="CloseModal" />
+                </EditForm>
+            }
+            else if (ModalMode == "item")
+            {
+                <EditForm Model="ItemDraft" OnValidSubmit="SaveItem" FormName="item-form">
+                    <div class="form-grid"><div class="form-field"><label>SKU / código interno</label><InputText class="text-input" @bind-Value="ItemDraft.Sku" /></div><div class="form-field"><label>Designação</label><InputText class="text-input" @bind-Value="ItemDraft.Name" /></div><div class="form-field"><label>Unidade</label><InputText class="text-input" @bind-Value="ItemDraft.Unit" /></div><div class="form-field"><label>Stock inicial</label><InputNumber class="text-input" @bind-Value="ItemDraft.QuantityOnHand" /></div><div class="form-field"><label>Stock mínimo</label><InputNumber class="text-input" @bind-Value="ItemDraft.MinimumQuantity" /></div><div class="form-field"><label>Custo unitário (Kz)</label><InputNumber class="text-input" @bind-Value="ItemDraft.UnitCost" /></div></div>
+                    <ModalActions OnCancel="CloseModal" />
+                </EditForm>
+            }
+            else if (ModalMode == "stock")
+            {
+                <EditForm Model="StockDraft" OnValidSubmit="SaveStockMovement" FormName="stock-form">
+                    <div class="form-field"><label>Artigo</label><InputSelect class="text-input" @bind-Value="StockDraft.ItemId"><option value="@Guid.Empty">Seleccionar artigo</option>@foreach (var item in Snapshot.Items) { <option value="@item.Id">@item.Sku · @item.Name (@item.QuantityOnHand @item.Unit)</option> }</InputSelect></div>
+                    <div class="form-grid"><div class="form-field"><label>Tipo de movimento</label><InputSelect class="text-input" @bind-Value="StockDraft.Receive"><option value="true">Entrada</option><option value="false">Saída</option></InputSelect></div><div class="form-field"><label>Quantidade</label><InputNumber class="text-input" @bind-Value="StockDraft.Quantity" /></div><div class="form-field span-two"><label>Origem / motivo</label><InputText class="text-input" @bind-Value="StockDraft.Reason" /></div></div>
+                    @if (Snapshot.WorkOrders.Any(x => x.Status != "Concluída")) { <div class="form-field"><label>Ordem de trabalho <span class="optional">opcional</span></label><InputSelect class="text-input" @bind-Value="StockDraft.WorkOrderId"><option value="">Sem ordem de trabalho</option>@foreach (var order in Snapshot.WorkOrders.Where(x => x.Status != "Concluída")) { <option value="@order.Id">@VehicleName(order.VehicleId) · @order.Description</option> }</InputSelect></div> }
+                    <ModalActions OnCancel="CloseModal" />
+                </EditForm>
+            }
+            else if (ModalMode == "workorder")
+            {
+                <EditForm Model="WorkOrderDraft" OnValidSubmit="SaveWorkOrder" FormName="workorder-form">
+                    <div class="form-field"><label>Viatura</label><InputSelect class="text-input" @bind-Value="WorkOrderDraft.VehicleId"><option value="@Guid.Empty">Seleccionar viatura</option>@foreach (var vehicle in Snapshot.Vehicles.Where(x => !x.InMaintenance)) { <option value="@vehicle.Id">@vehicle.Registration · @vehicle.Type</option> }</InputSelect></div>
+                    <div class="form-field"><label>Descrição da intervenção</label><InputText class="text-input" @bind-Value="WorkOrderDraft.Description" /></div>
+                    <ModalActions OnCancel="CloseModal" />
+                </EditForm>
+            }
+            else if (ModalMode == "complete")
+            {
+                <EditForm Model="WorkOrderCompletion" OnValidSubmit="SaveWorkOrderCompletion" FormName="workorder-complete-form">
+                    <p class="modal-description">Registe a execução e o custo total, incluindo zero quando não há custo imputável.</p>
+                    <div class="form-field"><label>Trabalho executado</label><InputTextArea class="text-input text-area" @bind-Value="WorkOrderCompletion.Notes" /></div>
+                    <div class="form-field"><label>Custo total adicional (Kz)</label><InputNumber class="text-input" @bind-Value="WorkOrderCompletion.Cost" /></div>
+                    <ModalActions OnCancel="CloseModal" />
+                </EditForm>
+            }
+            else if (ModalMode == "fuel")
+            {
+                <EditForm Model="FuelDraft" OnValidSubmit="SaveFuel" FormName="fuel-form">
+                    <div class="form-grid"><div class="form-field span-two"><label>Viatura</label><InputSelect class="text-input" @bind-Value="FuelDraft.VehicleId"><option value="@Guid.Empty">Seleccionar viatura</option>@foreach (var vehicle in Snapshot.Vehicles) { <option value="@vehicle.Id">@vehicle.Registration · @vehicle.Type</option> }</InputSelect></div><div class="form-field"><label>Data</label><InputDate class="text-input" @bind-Value="FuelDraft.Date" /></div><div class="form-field"><label>Quantidade (litros)</label><InputNumber class="text-input" @bind-Value="FuelDraft.QuantityLitres" /></div><div class="form-field"><label>Valor (Kz)</label><InputNumber class="text-input" @bind-Value="FuelDraft.Amount" /></div><div class="form-field"><label>Quilometragem <span class="optional">opcional</span></label><InputNumber class="text-input" @bind-Value="FuelDraft.OdometerKm" /></div><div class="form-field"><label>Motorista <span class="optional">quando aplicável</span></label><InputSelect class="text-input" @bind-Value="FuelDraft.DriverId"><option value="">Não indicado</option>@foreach (var driver in Snapshot.Drivers) { <option value="@driver.Id">@driver.Name</option> }</InputSelect></div></div>
+                    <ModalActions OnCancel="CloseModal" />
+                </EditForm>
+            }
+            else if (ModalMode == "purchase")
+            {
+                <EditForm Model="PurchaseDraft" OnValidSubmit="SavePurchase" FormName="purchase-form">
+                    <div class="form-grid"><div class="form-field span-two"><label>Fornecedor</label><InputSelect class="text-input" @bind-Value="PurchaseDraft.SupplierId"><option value="@Guid.Empty">Seleccionar fornecedor</option>@foreach (var supplier in Snapshot.Suppliers) { <option value="@supplier.Id">@supplier.Name</option> }</InputSelect></div><div class="form-field span-two"><label>Descrição / finalidade</label><InputText class="text-input" @bind-Value="PurchaseDraft.Description" /></div><div class="form-field"><label>Artigo de stock <span class="optional">opcional para serviços</span></label><InputSelect class="text-input" @bind-Value="PurchaseDraft.ItemId"><option value="">Serviço ou artigo não cadastrado</option>@foreach (var item in Snapshot.Items) { <option value="@item.Id">@item.Sku · @item.Name</option> }</InputSelect></div><div class="form-field"><label>Quantidade</label><InputNumber class="text-input" @bind-Value="PurchaseDraft.Quantity" /></div><div class="form-field"><label>Valor total (Kz)</label><InputNumber class="text-input" @bind-Value="PurchaseDraft.Amount" /></div></div>
+                    <ModalActions OnCancel="CloseModal" />
+                </EditForm>
+            }
+            else if (ModalMode == "invoice")
+            {
+                <EditForm Model="InvoiceDraft" OnValidSubmit="SaveInvoice" FormName="invoice-form">
+                    <p class="modal-description">Pode agrupar vários fretes encerrados do mesmo cliente. Cada frete só pode ser facturado uma vez.</p>
+                    @if (!EligibleFreights.Any()) { <div class="empty-inline">Não há fretes encerrados ainda disponíveis para facturação.</div> }
+                    else
+                    {
+                        <div class="select-list">@foreach (var freight in EligibleFreights) { <label class="select-row"><input type="checkbox" checked="@SelectedFreightIds.Contains(freight.Id)" @onchange="args => ToggleFreight(freight.Id, args)" /><span><strong>@freight.Reference</strong><small>@CustomerName(freight.CustomerId) · @freight.Origin → @freight.Destination</small></span><b>@Money(freight.Revenue)</b></label> }</div>
+                        <div class="form-field"><label>Data limite</label><InputDate class="text-input" @bind-Value="InvoiceDraft.DueOn" /></div>
+                    }
+                    <ModalActions OnCancel="CloseModal" Disabled="!EligibleFreights.Any()" />
+                </EditForm>
+            }
+            else if (ModalMode == "payment")
+            {
+                <EditForm Model="PaymentDraft" OnValidSubmit="SavePayment" FormName="payment-form">
+                    <div class="payment-context"><span>Factura seleccionada</span><strong>@SelectedInvoice?.Reference</strong><small>@(SelectedInvoice is null ? "" : $"Saldo em aberto: {Money(SelectedInvoice.Amount - SelectedInvoice.AmountPaid)}")</small></div>
+                    <div class="form-grid"><div class="form-field"><label>Valor recebido (Kz)</label><InputNumber class="text-input" @bind-Value="PaymentDraft.Amount" /></div><div class="form-field"><label>Data</label><InputDate class="text-input" @bind-Value="PaymentDraft.Date" /></div><div class="form-field span-two"><label>Referência / operação</label><InputText class="text-input" @bind-Value="PaymentDraft.Reference" /></div></div>
+                    <ModalActions OnCancel="CloseModal" />
+                </EditForm>
+            }
+            else if (ModalMode == "journal")
+            {
+                <EditForm Model="JournalDraft" OnValidSubmit="SaveJournal" FormName="journal-form">
+                    <div class="form-field"><label>Descrição</label><InputText class="text-input" @bind-Value="JournalDraft.Description" /></div>
+                    <div class="form-grid"><div class="form-field"><label>Conta a débito</label><InputText class="text-input" @bind-Value="JournalDraft.DebitAccount" /></div><div class="form-field"><label>Conta a crédito</label><InputText class="text-input" @bind-Value="JournalDraft.CreditAccount" /></div><div class="form-field"><label>Valor equilibrado (Kz)</label><InputNumber class="text-input" @bind-Value="JournalDraft.Amount" /></div></div>
+                    <ModalActions OnCancel="CloseModal" />
+                </EditForm>
+            }
+            else if (ModalMode == "document")
+            {
+                <EditForm Model="DocumentDraft" OnValidSubmit="SaveDocument" FormName="document-form">
+                    <p class="modal-description">O ficheiro fica guardado em armazenamento local privado e associado a esta entidade.</p>
+                    <div class="form-field"><label>Ficheiro</label><InputFile class="text-input" OnChange="SelectDocumentFile" accept=".pdf,.png,.jpg,.jpeg,.docx,.xlsx,.csv,.txt" /><small class="field-hint">PDF, imagens, Office, CSV ou texto · máximo 20 MB</small>@if (SelectedDocumentFile is not null) { <small class="field-hint">Seleccionado: @SelectedDocumentFile.Name</small> }</div>
+                    <div class="form-field"><label>Nome do documento</label><InputText class="text-input" @bind-Value="DocumentDraft.Name" /></div>
+                    <div class="form-grid"><div class="form-field"><label>Tipo / função</label><InputText class="text-input" @bind-Value="DocumentDraft.DocumentType" placeholder="Ex.: comprovativo de entrega" /></div><div class="form-field"><label>Entidade</label><InputSelect class="text-input" @bind-Value="DocumentDraft.EntityType" @bind-Value:after="ResetDocumentEntity"><option>Frete</option><option>Cliente</option><option>Fornecedor</option><option>Viatura</option><option>Motorista</option><option>Trabalhador</option><option>Manutenção</option><option>Factura</option></InputSelect></div><div class="form-field span-two"><label>Registo associado</label><InputSelect class="text-input" @bind-Value="DocumentDraft.EntityId"><option value="@Guid.Empty">Seleccionar registo</option>@foreach (var option in DocumentOptions) { <option value="@option.Id">@option.Label</option> }</InputSelect></div><div class="form-field"><label>Data de validade <span class="optional">opcional</span></label><InputDate class="text-input" @bind-Value="DocumentDraft.ExpiresOn" /></div></div>
+                    <ModalActions OnCancel="CloseModal" />
+                </EditForm>
+            }
+            else if (ModalMode == "accounts")
+            {
+                <EditForm Model="AccountsDraft" OnValidSubmit="SaveAccounts" FormName="accounts-form">
+                    <p class="modal-description">Configure as referências que a sua empresa utiliza. Não são propostas contas legais por defeito.</p>
+                    <div class="form-field"><label>Clientes / contas a receber</label><InputText class="text-input" @bind-Value="AccountsDraft.ReceivablesAccount" /></div>
+                    <div class="form-field"><label>Proveitos de transporte</label><InputText class="text-input" @bind-Value="AccountsDraft.RevenueAccount" /></div>
+                    <div class="form-field"><label>Tesouraria / bancos</label><InputText class="text-input" @bind-Value="AccountsDraft.CashAccount" /></div>
+                    <div class="form-field"><label>Fornecedores / contas a pagar</label><InputText class="text-input" @bind-Value="AccountsDraft.PayablesAccount" /></div>
+                    <div class="form-field"><label>Despesas operacionais</label><InputText class="text-input" @bind-Value="AccountsDraft.ExpenseAccount" /></div>
+                    <div class="form-field checkbox-field"><label><InputCheckbox @bind-Value="AccountsDraft.RequireDeliveryProof" /> Exigir comprovativo antes de encerrar um frete</label></div>
+                    <div class="form-field checkbox-field"><label><InputCheckbox @bind-Value="AccountsDraft.BlockExpiredDriverLicence" /> Bloquear atribuição com carta de condução expirada</label></div>
+                    <ModalActions OnCancel="CloseModal" />
+                </EditForm>
+            }
+        </section>
+    </div>
+}
+
+@code {
+    [Parameter] public string Module { get; set; } = "";
+
+    private static readonly CultureInfo Pt = CultureInfo.GetCultureInfo("pt-PT");
+    private static readonly Dictionary<string, (string Title, string Description, string Section, string Create)> ModuleInfo = new(StringComparer.OrdinalIgnoreCase)
+    {
+        ["crm"] = ("Clientes", "A relação comercial e o histórico de serviços utilizam um cadastro único partilhado com a operação.", "CLIENTES E COMERCIAL", "Novo cliente"),
+        ["transportes"] = ("Transportes", "Da solicitação ao planeamento, à entrega e ao encerramento operacional do frete.", "OPERAÇÕES", "Novo frete"),
+        ["rotas"] = ("Rotas e tarifas", "Itinerários, distâncias e preços por cliente, com valores e prémios de referência.", "OPERAÇÕES", "Nova rota"),
+        ["frota"] = ("Frota", "Disponibilidade, utilização e custos das viaturas partilhados com transporte e manutenção.", "OPERAÇÕES", "Nova viatura"),
+        ["armazem"] = ("Armazém", "Artigos, existências e movimentos rastreáveis — incluindo materiais de manutenção.", "OPERAÇÕES", "Novo artigo"),
+        ["manutencao"] = ("Manutenção", "Ordens de trabalho ligadas à viatura e à sua disponibilidade operacional.", "OPERAÇÕES", "Nova ordem"),
+        ["combustivel"] = ("Combustível", "Abastecimentos ligados à viatura, ao motorista quando aplicável e aos custos.", "OPERAÇÕES", "Registar abastecimento"),
+        ["liquidacoes"] = ("Liquidações TRP", "Cálculo, arquivo e controlo de pagamentos dos prestadores de serviços.", "OPERAÇÕES", "Nova liquidação"),
+        ["rh"] = ("Recursos humanos", "Trabalhadores e motoristas numa área consolidada, sem regras laborais pré-configuradas.", "PESSOAS", "Novo trabalhador"),
+        ["presencas"] = ("Horas & presenças", "Registo mensal de dias trabalhados, faltas e horas extraordinárias.", "PESSOAS", "Registar horas"),
+        ["salarios"] = ("Salários & folha", "Processamento explícito de salários, proventos e descontos activos.", "PESSOAS", "Processar folha"),
+        ["subsídios"] = ("Subsídios", "Lançamentos explícitos de subsídios de férias e Natal.", "PESSOAS", "Novo subsídio"),
+        ["subsidios"] = ("Subsídios", "Lançamentos explícitos de subsídios de férias e Natal.", "PESSOAS", "Novo subsídio"),
+        ["ferias"] = ("Férias", "Planeamento e aprovação de períodos de férias por datas confirmadas.", "PESSOAS", "Programar férias"),
+        ["descontos"] = ("Descontos", "Adiantamentos e danos com saldo e parcela mensal explícitos.", "PESSOAS", "Novo desconto"),
+        ["compras"] = ("Compras", "Requisições sujeitas a aprovação e recepção que actualiza o stock.", "ABASTECIMENTO", "Nova requisição"),
+        ["financas"] = ("Finanças", "Facturação de fretes encerrados, contas a receber e registo de recebimentos.", "FINANÇAS", "Preparar factura"),
+        ["contabilidade"] = ("Contabilidade", "Lançamentos equilibrados com origem identificável e configuração da empresa.", "FINANÇAS", "Novo lançamento"),
+        ["documentos"] = ("Documentos", "Documentos associados à entidade ou operação que evidenciam.", "GOVERNAÇÃO", "Registar documento"),
+        ["alertas"] = ("Alertas de validade", "Documentos e cartas vencidos ou com vencimento até 90 dias.", "SISTEMA", "Alertas"),
+        ["resumo-motoristas"] = ("Resumo por motorista", "Fretes encerrados e prémios de referência por mês.", "OPERAÇÕES", "Resumo"),
+        ["painel-operacoes"] = ("Painel de operações", "KPIs locais de fretes, recursos e custos por período.", "OPERAÇÕES", "Painel"),
+        ["painel-clientes"] = ("Painel de clientes", "Facturação, cobranças, dívida e carteira local.", "CLIENTES", "Painel"),
+        ["painel-frota"] = ("Painel de frota", "Disponibilidade, manutenção, custos e stock da oficina.", "FROTA", "Painel"),
+        ["painel-financas"] = ("Painel de finanças", "Receitas, despesas, tesouraria e contas a receber.", "FINANÇAS", "Painel"),
+        ["direcao"] = ("Direcção", "Visão executiva local de operação, receitas, despesas e contas a receber.", "DIRECÇÃO", "Painel"),
+        ["fornecedores"] = ("Fornecedores", "Cadastro central de contactos, dados bancários e condições locais.", "FINANÇAS", "Novo fornecedor"),
+        ["pagamentos-fornecedores"] = ("Pagamentos a fornecedores", "Facturas de despesa, saldos e pagamentos locais.", "FINANÇAS", "Nova factura"),
+        ["subcontratados"] = ("Subcontratados back-to-back", "Libertação de pagamentos após recebimento integral do cliente.", "FINANÇAS", "Novo contrato"),
+        ["auditoria"] = ("Histórico de actividade", "Rastreabilidade das acções operacionais, de stock e financeiras.", "GOVERNAÇÃO", "Histórico"),
+        ["utilizadores"] = ("Utilizadores", "Contas autenticadas associadas ao espaço de trabalho empresarial.", "ADMINISTRAÇÃO", "Contas")
+    };
+    private static readonly (string Key, string Label)[] PermissionModules =
+    [
+        ("painel-operacoes", "Painel operações"), ("transportes", "Transportes"), ("rotas", "Rotas"),
+        ("frota", "Frota"), ("manutencao", "Manutenção"), ("armazem", "Armazém"),
+        ("painel-clientes", "Painel clientes"), ("crm", "Clientes"), ("fornecedores", "Fornecedores"),
+        ("pagamentos-fornecedores", "Pagamentos fornecedores"), ("subcontratados", "Subcontratados"),
+        ("painel-financas", "Painel finanças"), ("financas", "Finanças"), ("contabilidade", "Contabilidade"),
+        ("rh", "Recursos humanos"), ("presencas", "Presenças"), ("salarios", "Salários"),
+        ("subsídios", "Subsídios"), ("ferias", "Férias"), ("descontos", "Descontos"),
+        ("direcao", "Direcção"), ("documentos", "Documentos"), ("auditoria", "Auditoria")
+    ];
+
+    private WorkspaceSnapshot? Snapshot { get; set; }
+    private Company? Company { get; set; }
+    private IReadOnlyList<(string Id, string Email)> Users { get; set; } = [];
+    private IReadOnlyList<ExpiryAlert> ExpiryAlerts { get; set; } = [];
+    private IReadOnlyList<DriverFreightSummary> DriverSummaries { get; set; } = [];
+    private IReadOnlyList<UserModulePermission> Permissions { get; set; } = [];
+    private SpecializedDashboardSnapshot? SpecializedDashboard { get; set; }
+    private AccountingReport? AccountingReport { get; set; }
+    private bool CanManageUsers { get; set; }
+    private bool CanEditModule { get; set; }
+    private bool AccessDenied { get; set; }
+    private string? Error { get; set; }
+    private IBrowserFile? SelectedDocumentFile { get; set; }
+    private string Search { get; set; } = "";
+    private string RouteCargoFilter { get; set; } = "TODOS";
+    private string RouteStatusFilter { get; set; } = "Ativo";
+    private string SettlementStatusFilter { get; set; } = "TODOS";
+    private string SettlementMonthFilter { get; set; } = "TODOS";
+    private string AttendanceMonthFilter { get; set; } = DateTime.Today.ToString("yyyy-MM");
+    private string AttendanceView { get; set; } = "MES";
+    private Guid? SelectedRouteId { get; set; }
+    private DateOnly SummaryMonth { get; set; } = new(DateTime.Today.Year, DateTime.Today.Month, 1);
+    private DateOnly AccountingFrom { get; set; } = new(DateTime.Today.Year, DateTime.Today.Month, 1);
+    private DateOnly AccountingTo { get; set; } = DateOnly.FromDateTime(DateTime.Today);
+    private string? ModalMode { get; set; }
+    private Guid? SelectedWorkOrderId { get; set; }
+    private Guid? SelectedInvoiceId { get; set; }
+    private Guid? SelectedSettlementId { get; set; }
+    private Guid? SelectedExpenseInvoiceId { get; set; }
+    private List<Guid> SelectedFreightIds { get; set; } = [];
+    private Customer CustomerDraft { get; set; } = new() { Name = "" };
+    private Supplier SupplierDraft { get; set; } = new() { Name = "" };
+    private ExpenseInvoice ExpenseInvoiceDraft { get; set; } = NewExpenseInvoice();
+    private SupplierPaymentDraftModel SupplierPaymentDraft { get; set; } = new();
+    private BackToBackContract BackToBackDraft { get; set; } = new() { Reference = "" };
+    private Employee EmployeeDraft { get; set; } = new() { Name = "" };
+    private Driver DriverDraft { get; set; } = new() { Name = "" };
+    private Vehicle VehicleDraft { get; set; } = new() { Registration = "", Type = "" };
+    private Freight FreightDraft { get; set; } = NewFreight();
+    private FreightRoute RouteDraft { get; set; } = NewFreightRoute();
+    private WarehouseItem ItemDraft { get; set; } = NewItem();
+    private WorkOrder WorkOrderDraft { get; set; } = new() { Description = "" };
+    private FuelRecord FuelDraft { get; set; } = NewFuel();
+    private DriverExpenseDraftModel DriverExpenseDraft { get; set; } = new();
+    private DriverSettlementDraftModel SettlementDraft { get; set; } = new();
+    private DriverSettlementPreview? SettlementPreview { get; set; }
+    private AttendanceDraftModel AttendanceDraft { get; set; } = NewAttendanceDraft();
+    private PayrollEntry PayrollDraft { get; set; } = NewPayrollDraft();
+    private EmployeeAllowance AllowanceDraft { get; set; } = NewAllowanceDraft();
+    private VacationRecord VacationDraft { get; set; } = NewVacationDraft();
+    private EmployeeDeduction DeductionDraft { get; set; } = NewDeductionDraft();
+    private PurchaseRequest PurchaseDraft { get; set; } = new() { Description = "" };
+    private InvoiceDraftModel InvoiceDraft { get; set; } = new();
+    private PaymentDraftModel PaymentDraft { get; set; } = new();
+    private JournalEntry JournalDraft { get; set; } = new() { Description = "", DebitAccount = "", CreditAccount = "", OriginType = "Manual", UserId = "" };
+    private ErpDocument DocumentDraft { get; set; } = new() { Name = "", DocumentType = "", EntityType = "Frete" };
+    private PlanDraftModel PlanDraft { get; set; } = new();
+    private StockDraftModel StockDraft { get; set; } = new();
+    private CompletionDraft WorkOrderCompletion { get; set; } = new();
+    private WorkOrderLine WorkOrderLineDraft { get; set; } = new() { Type = "Peça", Description = "" };
+    private AccountsDraftModel AccountsDraft { get; set; } = new();
+
+    private string ModuleKey => Module.ToLowerInvariant();
+    private string PageTitle => ModuleInfo.TryGetValue(ModuleKey, out var item) ? item.Title : "Área de trabalho";
+    private string PageDescription => ModuleInfo.TryGetValue(ModuleKey, out var item) ? item.Description : "Gestão integrada da empresa.";
+    private string SectionLabel => ModuleInfo.TryGetValue(ModuleKey, out var item) ? item.Section : "SARES-ERP";
+    private string CreateLabel => ModuleInfo.TryGetValue(ModuleKey, out var item) ? item.Create : "Novo registo";
+    private bool IsSpecializedDashboard => ModuleKey is "painel-operacoes" or "painel-clientes" or "painel-frota" or "painel-financas" or "direcao";
+    private bool CanCreate => CanEditModule && ModuleKey is not ("auditoria" or "utilizadores" or "alertas" or "resumo-motoristas") && !IsSpecializedDashboard;
+    private int RecordCount => ModuleKey switch
+    {
+        "crm" => Snapshot?.Customers.Count ?? 0,
+        "transportes" => Snapshot?.Freights.Count ?? 0,
+        "rotas" => Snapshot?.Routes.Count ?? 0,
+        "frota" => Snapshot?.Vehicles.Count ?? 0,
+        "armazem" => Snapshot?.Items.Count ?? 0,
+        "manutencao" => Snapshot?.WorkOrders.Count ?? 0,
+        "combustivel" => Snapshot?.FuelRecords.Count ?? 0,
+        "liquidacoes" => Snapshot?.DriverSettlements.Count ?? 0,
+        "rh" => Snapshot is null ? 0 : Snapshot.Employees.Count + Snapshot.Drivers.Count,
+        "presencas" => Snapshot?.AttendanceRecords.Count ?? 0,
+        "salarios" => Snapshot?.PayrollEntries.Count ?? 0,
+        "subsídios" or "subsidios" => Snapshot?.EmployeeAllowances.Count ?? 0,
+        "ferias" => Snapshot?.VacationRecords.Count ?? 0,
+        "descontos" => Snapshot?.EmployeeDeductions.Count ?? 0,
+        "compras" => Snapshot?.Purchases.Count ?? 0,
+        "financas" => Snapshot?.Invoices.Count ?? 0,
+        "contabilidade" => Snapshot?.JournalEntries.Count ?? 0,
+        "pagamentos-fornecedores" => Snapshot?.ExpenseInvoices.Count ?? 0,
+        "subcontratados" => Snapshot?.BackToBackContracts.Count ?? 0,
+        "fornecedores" => Snapshot?.Suppliers.Count ?? 0,
+        "documentos" => Snapshot?.Documents.Count ?? 0,
+        "alertas" => ExpiryAlerts.Count,
+        "resumo-motoristas" => DriverSummaries.Count,
+        "auditoria" => Snapshot?.AuditRecords.Count ?? 0,
+        "utilizadores" => Users.Count,
+        _ => 0
+    };
+    private string ModalTitle => ModalMode switch
+    {
+        "customer" => "Novo cliente",
+        "supplier" => "Novo fornecedor",
+        "vehicle" => "Nova viatura",
+        "employee" => "Novo trabalhador",
+        "driver" => "Novo motorista",
+        "freight" => "Novo pedido de transporte",
+        "route" => SelectedRouteId.HasValue ? "Editar rota" : "Nova rota",
+        "plan" => "Planear e atribuir recursos",
+        "item" => "Novo artigo",
+        "stock" => "Registar movimento de stock",
+        "workorder" => "Abrir ordem de trabalho",
+        "complete" => "Concluir ordem de trabalho",
+        "workorder-line" => "Detalhe de oficina",
+        "fuel" => "Registar abastecimento",
+        "driver-expense" => "Registar despesa de prestador",
+        "settlement" => "Nova liquidação TRP",
+        "receipt" => "Recibo de liquidação",
+        "attendance" => "Registar horas e presenças",
+        "payroll" => "Processar folha salarial",
+        "allowance" => "Registar subsídio",
+        "vacation" => "Programar férias",
+        "deduction" => "Registar desconto",
+        "purchase" => "Nova requisição de compra",
+        "invoice" => "Preparar factura",
+        "payment" => "Registar recebimento",
+        "journal" => "Novo lançamento manual",
+        "document" => "Registar documento",
+        "accounts" => "Contas da empresa",
+        "expense-invoice" => "Nova factura de despesa",
+        "supplier-payment" => "Registar pagamento a fornecedor",
+        "back-to-back" => "Novo contrato back-to-back",
+        _ => "Novo registo"
+    };
+    private IEnumerable<Freight> EligibleFreights => Snapshot is null ? [] : Snapshot.Freights.Where(x =>
+        x.Status == "Encerrado" && !Snapshot.Invoices.SelectMany(i => i.Lines).Any(l => l.FreightId == x.Id));
+    private Invoice? SelectedInvoice => Snapshot?.Invoices.SingleOrDefault(x => x.Id == SelectedInvoiceId);
+    private DriverSettlement? SelectedSettlement => Snapshot?.DriverSettlements.SingleOrDefault(x => x.Id == SelectedSettlementId);
+    private IEnumerable<DriverSettlement> FilteredSettlements => Snapshot is null ? [] : Snapshot.DriverSettlements
+        .Where(x => Matches(x.Reference, x.DriverName, x.PeriodStart.ToString(), x.PeriodEnd.ToString(), x.Status))
+        .Where(x => SettlementStatusFilter == "TODOS" || x.Status == SettlementStatusFilter)
+        .Where(x => SettlementMonthFilter == "TODOS" || x.PeriodStart.ToString("yyyy-MM") == SettlementMonthFilter)
+        .OrderBy(x => x.Status == "Pendente" ? 0 : 1).ThenBy(x => x.DriverName).ThenByDescending(x => x.CreatedAt);
+    private IEnumerable<DriverSettlement> PendingBankSettlements => Snapshot?.DriverSettlements
+        .Where(x => x.Status == "Pendente").OrderBy(x => x.DriverName) ?? Enumerable.Empty<DriverSettlement>();
+    private IEnumerable<string> SettlementMonths => Snapshot?.DriverSettlements
+        .Select(x => x.PeriodStart.ToString("yyyy-MM")).Distinct().OrderByDescending(x => x) ?? Enumerable.Empty<string>();
+    private IEnumerable<string> AttendanceMonths => Snapshot?.AttendanceRecords
+        .Select(x => x.Month).Distinct().OrderByDescending(x => x) ?? Enumerable.Empty<string>();
+    private IEnumerable<AttendanceRecord> FilteredAttendanceRecords => Snapshot is null ? [] : Snapshot.AttendanceRecords
+        .Where(x => AttendanceView == "ACUMULADO" || AttendanceMonthFilter == "TODOS" || x.Month == AttendanceMonthFilter)
+        .Where(x => Matches(EmployeeName(x.EmployeeId), EmployeeJobTitle(x.EmployeeId), x.Month))
+        .OrderByDescending(x => x.Month).ThenBy(x => EmployeeName(x.EmployeeId));
+    private IEnumerable<AttendanceAggregate> AttendanceAggregates => FilteredAttendanceRecords
+        .GroupBy(x => x.EmployeeId)
+        .Select(group =>
+        {
+            var employee = Snapshot!.Employees.Single(x => x.Id == group.Key);
+            return new AttendanceAggregate(
+                employee.Name,
+                employee.Department,
+                employee.JobTitle,
+                group.Select(x => x.Month).Distinct().Count(),
+                group.Sum(x => (long)x.WorkDays),
+                group.Sum(x => (long)x.JustifiedAbsences),
+                group.Sum(x => (long)x.UnjustifiedAbsences),
+                group.Sum(x => (long)x.OvertimeHours));
+        })
+        .OrderByDescending(x => x.JustifiedAbsences + x.UnjustifiedAbsences).ThenBy(x => x.Name);
+    private IEnumerable<Driver> ExternalDrivers => Snapshot is null
+        ? Enumerable.Empty<Driver>()
+        : Snapshot.Drivers.Where(x => x.IsExternal).OrderBy(x => x.Name);
+    private decimal SettlementNetFreightTotal => SettlementPreview is null ? 0m
+        : SettlementPreview.FreightTotal - SettlementDraft.FuelDeduction - SettlementPreview.MealDeduction;
+    private decimal SettlementProvisionalSalary => Math.Max(0m, SettlementNetFreightTotal) * 0.10m;
+    private decimal SettlementEmployerTax => SettlementProvisionalSalary * 0.065m;
+    private decimal SettlementManualDeductions => SettlementDraft.Deductions.Sum(x => x.Amount);
+    private decimal SettlementNetAmount => SettlementProvisionalSalary - SettlementManualDeductions;
+    private IEnumerable<FreightRoute> FilteredRoutes => Snapshot is null ? [] : Snapshot.Routes.Where(route =>
+        Matches(CustomerName(route.CustomerId), route.Itinerary, route.LoadLocation, route.UnloadLocation, route.ReturnLocation, route.CargoType) &&
+        (RouteCargoFilter == "TODOS" || route.CargoType == RouteCargoFilter) &&
+        (RouteStatusFilter == "TODOS" || route.IsActive == (RouteStatusFilter == "Ativo")));
+    private IEnumerable<FreightRoute> SelectedCustomerRoutes => Snapshot is null ? [] : Snapshot.Routes
+        .Where(route => route.CustomerId == FreightDraft.CustomerId && route.IsActive);
+    private IEnumerable<ExpiryAlert> FilteredExpiryAlerts => ExpiryAlerts.Where(alert =>
+        Matches(alert.EntityType, alert.Description, alert.ExpiresOn.ToString("d MMM yyyy", Pt)));
+    private IEnumerable<DriverFreightSummary> FilteredDriverSummaries => DriverSummaries.Where(summary =>
+        Matches(summary.DriverName, summary.IsExternal ? "Prestador" : "Interno"));
+    private IReadOnlyList<(Guid Id, string Label)> DocumentOptions => Snapshot is null ? [] : DocumentDraft.EntityType switch
+    {
+        "Frete" => Snapshot.Freights.Select(x => (x.Id, $"{x.Reference} · {x.Origin} → {x.Destination}")).ToArray(),
+        "Cliente" => Snapshot.Customers.Select(x => (x.Id, x.Name)).ToArray(),
+        "Fornecedor" => Snapshot.Suppliers.Select(x => (x.Id, x.Name)).ToArray(),
+        "Viatura" => Snapshot.Vehicles.Select(x => (x.Id, $"{x.Registration} · {x.Type}")).ToArray(),
+        "Motorista" => Snapshot.Drivers.Select(x => (x.Id, x.Name)).ToArray(),
+        "Trabalhador" => Snapshot.Employees.Select(x => (x.Id, x.Name)).ToArray(),
+        "Manutenção" => Snapshot.WorkOrders.Select(x => (x.Id, $"{VehicleName(x.VehicleId)} · {x.Description}")).ToArray(),
+        "Factura" => Snapshot.Invoices.Select(x => (x.Id, $"{x.Reference} · {CustomerName(x.CustomerId)}")).ToArray(),
+        _ => []
+    };
+
+    protected override async Task OnParametersSetAsync()
+    {
+        Error = null;
+        CanManageUsers = (ModuleKey is "utilizadores" or "rotas") && await ErpService.CanManageUsersAsync();
+        CanEditModule = ModuleKey != "utilizadores" && await ErpService.CanEditModuleAsync(ModuleKey);
+        AccessDenied = ModuleKey == "utilizadores"
+            ? !CanManageUsers
+            : !await ErpService.CanAccessModuleAsync(ModuleKey);
+        if (AccessDenied)
+        {
+            Snapshot = null;
+            return;
+        }
+        await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        Snapshot = await ErpService.GetWorkspaceAsync();
+        Company = await ErpService.GetCompanyAsync();
+        Users = ModuleKey == "utilizadores" ? await ErpService.GetUsersAsync() : [];
+        Permissions = ModuleKey == "utilizadores" ? await ErpService.GetUserModulePermissionsAsync() : [];
+        ExpiryAlerts = ModuleKey == "alertas" ? await ErpService.GetExpiryAlertsAsync() : [];
+        SpecializedDashboard = IsSpecializedDashboard ? await ErpService.GetSpecializedDashboardAsync(ModuleKey) : null;
+        if (ModuleKey == "contabilidade")
+            await LoadAccountingReport();
+        await LoadDriverSummaries();
+    }
+
+    private async Task LoadDriverSummaries()
+    {
+        if (ModuleKey != "resumo-motoristas")
+        {
+            DriverSummaries = [];
+            return;
+        }
+
+        var end = new DateOnly(SummaryMonth.Year, SummaryMonth.Month, DateTime.DaysInMonth(SummaryMonth.Year, SummaryMonth.Month));
+        DriverSummaries = await ErpService.GetDriverFreightSummaryAsync(SummaryMonth, end);
+    }
+
+    private void OpenCreateForm()
+    {
+        Error = null;
+        ModalMode = ModuleKey switch
+        {
+            "crm" => "customer",
+            "transportes" => "freight",
+            "rotas" => "route",
+            "frota" => "vehicle",
+            "armazem" => "item",
+            "manutencao" => "workorder",
+            "combustivel" => "fuel",
+            "liquidacoes" => "settlement",
+            "presencas" => "attendance",
+            "salarios" => "payroll",
+            "subsídios" or "subsidios" => "allowance",
+            "ferias" => "vacation",
+            "descontos" => "deduction",
+            "rh" => "employee",
+            "compras" => Snapshot!.Suppliers.Count == 0 ? "supplier" : "purchase",
+            "fornecedores" => "supplier",
+            "pagamentos-fornecedores" => Snapshot!.Suppliers.Count == 0 ? "supplier" : "expense-invoice",
+            "subcontratados" => "back-to-back",
+            "financas" => "invoice",
+            "contabilidade" => "journal",
+            "documentos" => "document",
+            _ => null
+        };
+        if (ModalMode == "freight") FreightDraft = NewFreight();
+        if (ModalMode == "route") { RouteDraft = NewFreightRoute(); SelectedRouteId = null; }
+        if (ModalMode == "vehicle") VehicleDraft = new() { Registration = "", Type = "" };
+        if (ModalMode == "item") ItemDraft = NewItem();
+        if (ModalMode == "fuel") FuelDraft = NewFuel();
+        if (ModalMode == "workorder") WorkOrderDraft = new() { Description = "" };
+        if (ModalMode == "employee") EmployeeDraft = new() { Name = "" };
+        if (ModalMode == "settlement") { SettlementDraft = NewSettlementDraft(); SettlementPreview = null; }
+        if (ModalMode == "attendance") AttendanceDraft = NewAttendanceDraft();
+        if (ModalMode == "payroll") PayrollDraft = NewPayrollDraft();
+        if (ModalMode == "allowance") AllowanceDraft = NewAllowanceDraft();
+        if (ModalMode == "vacation") VacationDraft = NewVacationDraft();
+        if (ModalMode == "deduction") DeductionDraft = NewDeductionDraft();
+        if (ModalMode == "customer") CustomerDraft = new() { Name = "" };
+        if (ModalMode == "purchase") PurchaseDraft = new() { Description = "" };
+        if (ModalMode == "expense-invoice") ExpenseInvoiceDraft = NewExpenseInvoice();
+        if (ModalMode == "back-to-back") BackToBackDraft = new() { Reference = "" };
+        if (ModalMode == "invoice") { SelectedFreightIds = []; InvoiceDraft = new(); }
+        if (ModalMode == "journal") JournalDraft = new() { Description = "", DebitAccount = "", CreditAccount = "", OriginType = "Manual", UserId = "" };
+        if (ModalMode == "document") { DocumentDraft = new() { Name = "", DocumentType = "", EntityType = "Frete" }; SelectedDocumentFile = null; }
+        if (ModalMode == "fuel" && Snapshot!.Vehicles.Count == 0)
+            Error = "Cadastre uma viatura antes de registar um abastecimento.";
+    }
+
+    private void OpenPlan(Guid freightId) { Error = null; PlanDraft = new() { FreightId = freightId }; ModalMode = "plan"; }
+    private void ResetFreightRoute()
+    {
+        FreightDraft.FreightRouteId = null;
+        FreightDraft.Origin = "";
+        FreightDraft.Destination = "";
+        FreightDraft.CargoDescription = "";
+        FreightDraft.Revenue = 0m;
+        FreightDraft.DriverBonus = 0m;
+    }
+    private void ApplyFreightRoute()
+    {
+        if (FreightDraft.FreightRouteId is not Guid routeId)
+            return;
+        var route = SelectedCustomerRoutes.SingleOrDefault(x => x.Id == routeId);
+        if (route is null)
+        {
+            ResetFreightRoute();
+            return;
+        }
+        FreightDraft.Origin = route.LoadLocation;
+        FreightDraft.Destination = route.UnloadLocation;
+        FreightDraft.CargoDescription = route.CargoType;
+        FreightDraft.Revenue = route.FreightPrice;
+        FreightDraft.DriverBonus = route.InternalDriverBonus;
+    }
+    private void OpenEditRoute(FreightRoute route)
+    {
+        SelectedRouteId = route.Id;
+        RouteDraft = CopyFreightRoute(route);
+        Error = null;
+        ModalMode = "route";
+    }
+    private Task ToggleRouteStatus(FreightRoute route)
+    {
+        var updated = CopyFreightRoute(route);
+        updated.IsActive = !route.IsActive;
+        return RunAsync(() => ErpService.UpdateFreightRouteAsync(route.Id, updated));
+    }
+    private async Task DeleteRoute(Guid routeId)
+    {
+        if (await JS.InvokeAsync<bool>("confirm", "Eliminar definitivamente esta rota e a respectiva tarifa?"))
+            await RunAsync(() => ErpService.DeleteFreightRouteAsync(routeId));
+    }
+    private void OpenNewDriver() { Error = null; DriverDraft = new() { Name = "" }; ModalMode = "driver"; }
+    private void OpenDriverExpense()
+    {
+        Error = null;
+        DriverExpenseDraft = new() { Date = DateOnly.FromDateTime(DateTime.Today), Category = "Alimentação" };
+        ModalMode = "driver-expense";
+    }
+    private void OpenSettlementReceipt(Guid settlementId) { SelectedSettlementId = settlementId; Error = null; ModalMode = "receipt"; }
+    private Task PrintSettlementReceipt() => PrintPageAsync("print-receipt");
+    private Task PrintBankList() => PrintPageAsync("print-bank-list");
+    private Task PrintPageAsync(string bodyClass) => JS.InvokeVoidAsync("saresErp.printPage", bodyClass).AsTask();
+    private string SettlementMonthLabel(string month) =>
+        DateTime.ParseExact(month, "yyyy-MM", CultureInfo.InvariantCulture).ToString("MMMM yyyy", Pt);
+    private string AttendanceRate(long workDays, long absences)
+    {
+        var totalDays = workDays + absences;
+        return totalDays > 0 ? (Math.Round(absences * 1000m / totalDays, 0) / 10m).ToString("N1", Pt) : 0m.ToString("N1", Pt);
+    }
+    private async Task UpdateSettlementPreview()
+    {
+        SettlementPreview = null;
+        Error = null;
+        if (SettlementDraft.DriverId == Guid.Empty)
+            return;
+        if (SettlementDraft.PeriodStart > SettlementDraft.PeriodEnd)
+        {
+            Error = "A data de início não pode ser posterior à data de fim.";
+            return;
+        }
+        try
+        {
+            SettlementPreview = await ErpService.GetDriverSettlementPreviewAsync(
+                SettlementDraft.DriverId, SettlementDraft.PeriodStart, SettlementDraft.PeriodEnd);
+            SettlementDraft.FuelDeduction = SettlementPreview.FuelDeduction;
+        }
+        catch (ErpValidationException exception)
+        {
+            Error = exception.Message;
+        }
+    }
+    private void AddSettlementDeduction() => SettlementDraft.Deductions.Add(new());
+    private void RemoveSettlementDeduction(SettlementDeductionDraftModel deduction)
+    {
+        SettlementDraft.Deductions.Remove(deduction);
+        if (SettlementDraft.Deductions.Count == 0)
+            SettlementDraft.Deductions.Add(new());
+    }
+    private void OpenStockMovement(Guid itemId) { Error = null; StockDraft = new() { ItemId = itemId, Reason = "Movimento de armazém" }; ModalMode = "stock"; }
+    private void OpenCompleteOrder(Guid id) { Error = null; SelectedWorkOrderId = id; WorkOrderCompletion = new(); ModalMode = "complete"; }
+    private void OpenWorkOrderLine(Guid id) { Error = null; SelectedWorkOrderId = id; WorkOrderLineDraft = new() { WorkOrderId = id, Type = "Peça", Description = "", Quantity = 1m }; ModalMode = "workorder-line"; }
+    private void OpenPayment(Guid invoiceId) { Error = null; SelectedInvoiceId = invoiceId; PaymentDraft = new() { Date = DateOnly.FromDateTime(DateTime.Today), Reference = "" }; ModalMode = "payment"; }
+    private void OpenSupplierPayment(Guid invoiceId) { Error = null; SelectedExpenseInvoiceId = invoiceId; SupplierPaymentDraft = new() { Date = DateOnly.FromDateTime(DateTime.Today), Reference = "" }; ModalMode = "supplier-payment"; }
+    private void OpenAccounts() { Error = null; AccountsDraft = new() { ReceivablesAccount = Company?.ReceivablesAccount, RevenueAccount = Company?.RevenueAccount, CashAccount = Company?.CashAccount, PayablesAccount = Company?.PayablesAccount, ExpenseAccount = Company?.ExpenseAccount, RequireDeliveryProof = Company?.RequireDeliveryProof ?? true, BlockExpiredDriverLicence = Company?.BlockExpiredDriverLicence ?? false }; ModalMode = "accounts"; }
+    private void OpenDeliveryProof(Guid freightId) { Error = null; DocumentDraft = new() { Name = "Comprovativo de entrega", DocumentType = "Comprovativo de entrega", EntityType = "Frete", EntityId = freightId }; SelectedDocumentFile = null; ModalMode = "document"; }
+    private void CloseModal() { ModalMode = null; Error = null; }
+
+    private Task SaveCustomer() => RunAsync(() => ErpService.AddCustomerAsync(CustomerDraft));
+    private Task SaveSupplier() => RunAsync(() => ErpService.AddSupplierAsync(SupplierDraft));
+    private Task SaveExpenseInvoice() => RunAsync(() => ErpService.CreateExpenseInvoiceAsync(ExpenseInvoiceDraft));
+    private Task SaveSupplierPayment() => RunAsync(() => ErpService.PayExpenseInvoiceAsync(
+        SelectedExpenseInvoiceId!.Value, SupplierPaymentDraft.Amount, SupplierPaymentDraft.Date, SupplierPaymentDraft.Reference));
+    private Task SaveBackToBack() => RunAsync(() => ErpService.CreateBackToBackContractAsync(BackToBackDraft));
+    private Task SaveVehicle() => RunAsync(() => ErpService.AddVehicleAsync(VehicleDraft));
+    private Task SaveEmployee() => RunAsync(() => ErpService.AddEmployeeAsync(EmployeeDraft));
+    private Task SaveDriver() => RunAsync(() => ErpService.AddDriverAsync(DriverDraft));
+    private async Task SaveAttendance()
+    {
+        if (Snapshot?.AttendanceRecords.Any(x => x.EmployeeId == AttendanceDraft.EmployeeId && x.Month == AttendanceDraft.Month) == true
+            && !await JS.InvokeAsync<bool>("confirm", "Já existe um registo de horas para este trabalhador e mês. Substituir os valores actuais?"))
+            return;
+        await RunAsync(() => ErpService.SaveAttendanceRecordAsync(new AttendanceRecord
+        {
+            EmployeeId = AttendanceDraft.EmployeeId,
+            Month = AttendanceDraft.Month,
+            WorkDays = AttendanceDraft.WorkDays,
+            JustifiedAbsences = AttendanceDraft.JustifiedAbsences,
+            UnjustifiedAbsences = AttendanceDraft.UnjustifiedAbsences,
+            AbsenceDate = AttendanceDraft.AbsenceDate,
+            OvertimeHours = AttendanceDraft.OvertimeHours
+        }));
+    }
+    private Task SavePayroll() => RunAsync(() => ErpService.CreatePayrollAsync(PayrollDraft));
+    private Task SaveAllowance() => RunAsync(() => ErpService.AddEmployeeAllowanceAsync(AllowanceDraft));
+    private Task SaveVacation() => RunAsync(() => ErpService.AddVacationRecordAsync(VacationDraft));
+    private Task SaveDeduction() => RunAsync(() => ErpService.AddEmployeeDeductionAsync(DeductionDraft));
+    private Task ChangeVacationStatus(Guid vacationId, ChangeEventArgs args) =>
+        RunAsync(() => ErpService.SetVacationStatusAsync(vacationId, args.Value?.ToString() ?? "Planeada"));
+    private Task SaveDriverExpense() => RunAsync(() => ErpService.AddDriverExpenseAsync(new DriverExpense
+    {
+        DriverId = DriverExpenseDraft.DriverId,
+        VehicleId = DriverExpenseDraft.VehicleId,
+        Date = DriverExpenseDraft.Date,
+        Category = DriverExpenseDraft.Category,
+        Description = DriverExpenseDraft.Description,
+        Amount = DriverExpenseDraft.Amount
+    }));
+    private Task SaveDriverSettlement() => RunAsync(() => ErpService.CreateDriverSettlementAsync(
+        SettlementDraft.DriverId,
+        SettlementDraft.PeriodStart,
+        SettlementDraft.PeriodEnd,
+        SettlementDraft.FuelDeduction,
+        SettlementDraft.Deductions.Where(x => !string.IsNullOrWhiteSpace(x.Description) ||
+                                               !string.IsNullOrWhiteSpace(x.Reference) || x.Amount != 0m)
+            .Select(x => new DriverSettlementDeductionInput(x.Description, x.Reference, x.Amount)).ToArray()));
+    private Task SaveFreight() => RunAsync(() => ErpService.AddFreightAsync(FreightDraft));
+    private Task SaveRoute() => RunAsync(() => SelectedRouteId is Guid routeId
+        ? ErpService.UpdateFreightRouteAsync(routeId, RouteDraft)
+        : ErpService.AddFreightRouteAsync(RouteDraft));
+    private Task SaveItem() => RunAsync(() => ErpService.AddWarehouseItemAsync(ItemDraft));
+    private Task SaveFuel() => RunAsync(() => ErpService.AddFuelRecordAsync(FuelDraft));
+    private Task SavePurchase() => RunAsync(() => ErpService.AddPurchaseAsync(PurchaseDraft));
+    private Task SaveJournal() => RunAsync(() => ErpService.AddJournalEntryAsync(JournalDraft));
+    private Task SaveWorkOrder() => RunAsync(() => ErpService.OpenWorkOrderAsync(WorkOrderDraft));
+    private Task SaveStockMovement() => RunAsync(() => ErpService.MoveStockAsync(StockDraft.ItemId, StockDraft.Quantity, StockDraft.Receive, StockDraft.Reason, StockDraft.WorkOrderId));
+    private Task SavePlan() => RunAsync(() => ErpService.PlanFreightAsync(PlanDraft.FreightId, PlanDraft.VehicleId, PlanDraft.DriverId));
+    private Task SaveWorkOrderCompletion() => RunAsync(() => ErpService.CompleteWorkOrderAsync(SelectedWorkOrderId!.Value, WorkOrderCompletion.Notes, WorkOrderCompletion.Cost));
+    private Task SaveWorkOrderLine() => RunAsync(() => ErpService.AddWorkOrderLineAsync(WorkOrderLineDraft));
+    private Task SaveInvoice() => RunAsync(async () => { await ErpService.CreateInvoiceAsync(SelectedFreightIds, InvoiceDraft.DueOn); });
+    private Task SavePayment() => RunAsync(() => ErpService.RecordPaymentAsync(SelectedInvoiceId!.Value, PaymentDraft.Amount, PaymentDraft.Date, PaymentDraft.Reference));
+    private Task SaveDocument() => RunAsync(() => SelectedDocumentFile is null
+        ? Task.FromException(new ErpValidationException("Seleccione um ficheiro para anexar ao documento."))
+        : ErpService.AddDocumentAsync(DocumentDraft, SelectedDocumentFile));
+    private Task SaveAccounts() => RunAsync(() => ErpService.UpdateAccountingSettingsAsync(AccountsDraft.ReceivablesAccount, AccountsDraft.RevenueAccount, AccountsDraft.CashAccount, AccountsDraft.PayablesAccount, AccountsDraft.ExpenseAccount, AccountsDraft.RequireDeliveryProof, AccountsDraft.BlockExpiredDriverLicence));
+    private Task PrintAccounting() => PrintPageAsync("accounting-print");
+    private async Task LoadAccountingReport()
+    {
+        try
+        {
+            AccountingReport = await ErpService.GetAccountingReportAsync(AccountingFrom, AccountingTo);
+        }
+        catch (ErpValidationException exception)
+        {
+            Error = exception.Message;
+        }
+    }
+    private async Task SavePermission(string userId, string moduleKey, bool canView, bool canEdit)
+    {
+        await RunAsync(() => ErpService.SetUserModulePermissionAsync(userId, moduleKey, canView, canEdit));
+        Permissions = await ErpService.GetUserModulePermissionsAsync();
+    }
+
+    private async Task RunAsync(Func<Task> action)
+    {
+        Error = null;
+        try
+        {
+            await action();
+            ModalMode = null;
+            await LoadAsync();
+        }
+        catch (Exception exception) when (exception is ErpValidationException or IOException or UnauthorizedAccessException)
+        {
+            Error = exception.Message;
+        }
+    }
+
+    private async Task ToggleFreight(Guid id, ChangeEventArgs args)
+    {
+        var selected = args.Value is bool value && value;
+        if (selected && !SelectedFreightIds.Contains(id))
+            SelectedFreightIds.Add(id);
+        else if (!selected)
+            SelectedFreightIds.Remove(id);
+        await InvokeAsync(StateHasChanged);
+    }
+
+    private void ResetDocumentEntity() => DocumentDraft.EntityId = Guid.Empty;
+    private void SelectDocumentFile(InputFileChangeEventArgs args)
+    {
+        SelectedDocumentFile = args.File;
+        if (string.IsNullOrWhiteSpace(DocumentDraft.Name))
+            DocumentDraft.Name = Path.GetFileNameWithoutExtension(args.File.Name);
+    }
+
+    private bool Matches(params string?[] values) => string.IsNullOrWhiteSpace(Search)
+        || values.Any(value => value?.Contains(Search, StringComparison.CurrentCultureIgnoreCase) == true);
+    private string CustomerName(Guid id) => Snapshot?.Customers.FirstOrDefault(x => x.Id == id)?.Name ?? "—";
+    private string SupplierName(Guid id) => Snapshot?.Suppliers.FirstOrDefault(x => x.Id == id)?.Name ?? "—";
+    private string EmployeeName(Guid id) => Snapshot?.Employees.FirstOrDefault(x => x.Id == id)?.Name ?? "—";
+    private string EmployeeJobTitle(Guid id) => Snapshot?.Employees.FirstOrDefault(x => x.Id == id)?.JobTitle ?? "—";
+    private string? DriverName(Guid? id) => id.HasValue ? Snapshot?.Drivers.FirstOrDefault(x => x.Id == id)?.Name : null;
+    private string? VehicleName(Guid? id) => id.HasValue ? Snapshot?.Vehicles.FirstOrDefault(x => x.Id == id)?.Registration : null;
+    private string ItemName(Guid? id) => id.HasValue ? Snapshot?.Items.FirstOrDefault(x => x.Id == id)?.Name ?? "—" : "—";
+    private string DocumentEntityName(ErpDocument document) => document.EntityType switch
+    {
+        "Frete" => Snapshot?.Freights.FirstOrDefault(x => x.Id == document.EntityId)?.Reference ?? "—",
+        "Cliente" => Snapshot?.Customers.FirstOrDefault(x => x.Id == document.EntityId)?.Name ?? "—",
+        "Fornecedor" => Snapshot?.Suppliers.FirstOrDefault(x => x.Id == document.EntityId)?.Name ?? "—",
+        "Viatura" => Snapshot?.Vehicles.FirstOrDefault(x => x.Id == document.EntityId)?.Registration ?? "—",
+        "Motorista" => Snapshot?.Drivers.FirstOrDefault(x => x.Id == document.EntityId)?.Name ?? "—",
+        "Trabalhador" => Snapshot?.Employees.FirstOrDefault(x => x.Id == document.EntityId)?.Name ?? "—",
+        "Manutenção" => Snapshot?.WorkOrders.FirstOrDefault(x => x.Id == document.EntityId)?.Description ?? "—",
+        "Factura" => Snapshot?.Invoices.FirstOrDefault(x => x.Id == document.EntityId)?.Reference ?? "—",
+        _ => "—"
+    };
+    private string Money(decimal amount) => string.Format(Pt, "{0:N2} Kz", amount);
+    private string Date(DateTimeOffset date) => date.ToLocalTime().ToString("d MMM yyyy · HH:mm", Pt);
+    private string Dash(string? value) => string.IsNullOrWhiteSpace(value) ? "—" : value;
+    private static string StatusClass(string status) => status switch
+    {
+        "Encerrado" or "Concluída" or "Recebida" or "Liquidada" or "Disponível" or "Pago" => "status-pill status-green",
+        "Em curso" or "Planeado" or "Aprovada" or "Confirmada" => "status-pill status-blue",
+        "Pendente" or "Manutenção" or "Entregue" => "status-pill status-amber",
+        "Indisponível" => "status-pill status-red",
+        "Vencido" => "status-pill status-red",
+        "Até 30 dias" => "status-pill status-amber",
+        "Até 60 dias" => "status-pill status-amber",
+        "Até 90 dias" => "status-pill status-blue",
+        _ => "status-pill status-muted"
+    };
+    private static string ExpiryStatus(int days) => days < 0 ? "Vencido" : days <= 30 ? "Até 30 dias" : days <= 60 ? "Até 60 dias" : "Até 90 dias";
+    private static string Initials(string? email) => string.IsNullOrWhiteSpace(email)
+        ? "SA" : string.Concat(email.Split('@')[0].Split(['.', '-', '_'], StringSplitOptions.RemoveEmptyEntries).Take(2).Select(part => char.ToUpperInvariant(part[0])));
+    private static Freight NewFreight() => new() { Reference = $"FR-{DateTime.UtcNow:yyMMdd-HHmm}", Origin = "", Destination = "", CargoDescription = "" };
+    private static FreightRoute NewFreightRoute() => new() { CargoType = "Carga Geral", LoadLocation = "", UnloadLocation = "", Itinerary = "" };
+    private static FreightRoute CopyFreightRoute(FreightRoute route) => new()
+    {
+        Id = route.Id, CompanyId = route.CompanyId, CreatedAt = route.CreatedAt, CustomerId = route.CustomerId,
+        TripType = route.TripType, CargoType = route.CargoType, LoadLocation = route.LoadLocation,
+        UnloadLocation = route.UnloadLocation, ReturnLocation = route.ReturnLocation, Itinerary = route.Itinerary,
+        DistanceOutKm = route.DistanceOutKm, DistanceReturnKm = route.DistanceReturnKm,
+        FreightPrice = route.FreightPrice, InternalDriverBonus = route.InternalDriverBonus,
+        IsActive = route.IsActive, Notes = route.Notes
+    };
+    private static WarehouseItem NewItem() => new() { Sku = "", Name = "", Unit = "un." };
+    private static FuelRecord NewFuel() => new() { Date = DateOnly.FromDateTime(DateTime.Today) };
+    private static AttendanceDraftModel NewAttendanceDraft() => new() { Month = DateTime.Today.ToString("yyyy-MM") };
+    private static ExpenseInvoice NewExpenseInvoice()
+    {
+        var today = DateOnly.FromDateTime(DateTime.Today);
+        return new() { Reference = "", Description = "", IssueDate = today, DueDate = today.AddDays(30) };
+    }
+    private static PayrollEntry NewPayrollDraft() => new() { Period = DateTime.Today.ToString("yyyy-MM") };
+    private static EmployeeAllowance NewAllowanceDraft() => new() { Type = "Férias", Period = DateTime.Today.ToString("yyyy-MM") };
+    private static VacationRecord NewVacationDraft() => new()
+    {
+        StartDate = DateOnly.FromDateTime(DateTime.Today),
+        EndDate = DateOnly.FromDateTime(DateTime.Today),
+        Days = 1
+    };
+    private static EmployeeDeduction NewDeductionDraft() => new()
+    {
+        Description = "",
+        StartPeriod = DateTime.Today.ToString("yyyy-MM")
+    };
+    private static DriverSettlementDraftModel NewSettlementDraft()
+    {
+        var today = DateOnly.FromDateTime(DateTime.Today);
+        return new()
+        {
+            PeriodStart = new(today.Year, today.Month, 1),
+            PeriodEnd = new(today.Year, today.Month, DateTime.DaysInMonth(today.Year, today.Month)),
+            Deductions = [new()]
+        };
+    }
+
+    private sealed class PlanDraftModel { public Guid FreightId { get; set; } public Guid VehicleId { get; set; } public Guid DriverId { get; set; } }
+    private sealed class StockDraftModel { public Guid ItemId { get; set; } public decimal Quantity { get; set; } public bool Receive { get; set; } = true; public string Reason { get; set; } = ""; public Guid? WorkOrderId { get; set; } }
+    private sealed class InvoiceDraftModel { public DateOnly DueOn { get; set; } = DateOnly.FromDateTime(DateTime.Today.AddDays(30)); }
+    private sealed class PaymentDraftModel { public decimal Amount { get; set; } public DateOnly Date { get; set; } = DateOnly.FromDateTime(DateTime.Today); public string Reference { get; set; } = ""; }
+    private sealed class CompletionDraft { public string Notes { get; set; } = ""; public decimal Cost { get; set; } }
+    private sealed class DriverExpenseDraftModel { public Guid DriverId { get; set; } public Guid? VehicleId { get; set; } public DateOnly Date { get; set; } = DateOnly.FromDateTime(DateTime.Today); public string Category { get; set; } = "Alimentação"; public string Description { get; set; } = ""; public decimal Amount { get; set; } }
+    private sealed class SettlementDeductionDraftModel { public string Description { get; set; } = ""; public string? Reference { get; set; } public decimal Amount { get; set; } }
+    private sealed class DriverSettlementDraftModel { public Guid DriverId { get; set; } public DateOnly PeriodStart { get; set; } = DateOnly.FromDateTime(DateTime.Today); public DateOnly PeriodEnd { get; set; } = DateOnly.FromDateTime(DateTime.Today); public decimal FuelDeduction { get; set; } public List<SettlementDeductionDraftModel> Deductions { get; set; } = []; }
+    private sealed class AttendanceDraftModel
+    {
+        public Guid EmployeeId { get; set; }
+        public string Month { get; set; } = "";
+        public DateTime MonthDate
+        {
+            get => DateTime.TryParseExact(Month + "-01", "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var date)
+                ? date : DateTime.Today;
+            set => Month = value.ToString("yyyy-MM", CultureInfo.InvariantCulture);
+        }
+        public int WorkDays { get; set; }
+        public int JustifiedAbsences { get; set; }
+        public int UnjustifiedAbsences { get; set; }
+        public DateOnly? AbsenceDate { get; set; }
+        public int OvertimeHours { get; set; }
+    }
+    private sealed record AttendanceAggregate(string Name, string? Department, string? JobTitle, int Months, long WorkDays, long JustifiedAbsences, long UnjustifiedAbsences, long OvertimeHours);
+    private sealed class AccountsDraftModel { public string? ReceivablesAccount { get; set; } public string? RevenueAccount { get; set; } public string? CashAccount { get; set; } public string? PayablesAccount { get; set; } public string? ExpenseAccount { get; set; } public bool RequireDeliveryProof { get; set; } = true; public bool BlockExpiredDriverLicence { get; set; } }
+    private sealed class SupplierPaymentDraftModel { public decimal Amount { get; set; } public DateOnly Date { get; set; } = DateOnly.FromDateTime(DateTime.Today); public string Reference { get; set; } = ""; }
+}
+

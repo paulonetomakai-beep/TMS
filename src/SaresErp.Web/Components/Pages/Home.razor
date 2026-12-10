@@ -1,0 +1,174 @@
+﻿@page "/"
+@attribute [Authorize]
+@inject ErpService ErpService
+
+<PageTitle>Painel geral · SARES-ERP</PageTitle>
+
+@if (Dashboard is null)
+{
+    <div class="page-loading"><span class="loading-mark">S</span><span>A preparar o seu espaço de trabalho…</span></div>
+}
+else
+{
+    <div class="page-heading dashboard-heading">
+        <div>
+            <div class="eyebrow"><span class="live-indicator"></span> VISÃO GERAL DA OPERAÇÃO</div>
+            <h1>Bom dia, @CompanyFirstName.</h1>
+            <p class="page-subtitle">Acompanhe o que está a acontecer em <strong>@Dashboard.CompanyName</strong>.</p>
+        </div>
+        <NavLink href="/workspace/transportes" class="primary-button">Novo frete <span>＋</span></NavLink>
+    </div>
+
+    @if (Dashboard.AttentionItems.Count > 0)
+    {
+        <div class="attention-strip">
+            <span class="attention-icon">!</span>
+            <div><strong>Há pontos a acompanhar</strong><span>@string.Join("  ·  ", Dashboard.AttentionItems)</span></div>
+            <NavLink href="/workspace/financas" class="text-link">Ver detalhes <span>→</span></NavLink>
+        </div>
+    }
+
+    <div class="metric-grid">
+        <article class="metric-card metric-primary">
+            <div class="metric-head"><span>Fretes em aberto</span><span class="metric-icon icon-blue">↗</span></div>
+            <div class="metric-value">@Dashboard.OpenFreights</div>
+            <div class="metric-foot"><span class="metric-dot dot-blue"></span> Operações ainda não encerradas</div>
+        </article>
+        <article class="metric-card">
+            <div class="metric-head"><span>Viaturas disponíveis</span><span class="metric-icon icon-green">▱</span></div>
+            <div class="metric-value">@Dashboard.VehiclesAvailable</div>
+            <div class="metric-foot"><span class="metric-dot dot-green"></span> Fora de manutenção</div>
+        </article>
+        <article class="metric-card">
+            <div class="metric-head"><span>Contas a receber</span><span class="metric-icon icon-amber">◇</span></div>
+            <div class="metric-value metric-money">@Money(Dashboard.Receivables)</div>
+            <div class="metric-foot"><span class="metric-dot dot-amber"></span> Facturas confirmadas</div>
+        </article>
+        <article class="metric-card">
+            <div class="metric-head"><span>Proveitos facturados</span><span class="metric-icon icon-violet">⌁</span></div>
+            <div class="metric-value metric-money">@Money(Dashboard.MonthRevenue)</div>
+            <div class="metric-foot"><span class="metric-dot dot-violet"></span> Desde o início do mês</div>
+        </article>
+    </div>
+
+    <div class="dashboard-grid">
+        <section class="panel activity-panel">
+            <div class="panel-heading">
+                <div><span class="section-kicker">EXECUÇÃO</span><h2>Actividade recente</h2></div>
+                <NavLink href="/workspace/transportes" class="text-link">Ver todos <span>→</span></NavLink>
+            </div>
+            @if (Dashboard.RecentFreights.Count == 0)
+            {
+                <div class="empty-state compact-empty">
+                    <span class="empty-symbol">↗</span>
+                    <strong>A operação começa aqui</strong>
+                    <p>Registe o primeiro pedido de transporte para acompanhar a execução, os recursos e a facturação num só lugar.</p>
+                    <NavLink href="/workspace/transportes" class="text-link">Criar primeiro frete <span>→</span></NavLink>
+                </div>
+            }
+            else
+            {
+                <div class="table-wrap">
+                    <table class="data-table">
+                        <thead><tr><th>REFERÊNCIA</th><th>CLIENTE</th><th>ROTA</th><th>ESTADO</th><th class="align-right">VALOR</th></tr></thead>
+                        <tbody>
+                            @foreach (var freight in Dashboard.RecentFreights)
+                            {
+                                <tr>
+                                    <td><NavLink href="/workspace/transportes" class="record-link">@freight.Reference</NavLink></td>
+                                    <td>@freight.CustomerName</td>
+                                    <td>@freight.Route</td>
+                                    <td><span class="@StatusClass(freight.Status)">@freight.Status</span></td>
+                                    <td class="align-right">@Money(freight.Revenue)</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </section>
+
+        <section class="panel pulse-panel">
+            <div class="panel-heading">
+                <div><span class="section-kicker">CAPACIDADE</span><h2>Estado operacional</h2></div>
+                <span class="panel-period">AGORA</span>
+            </div>
+            <div class="pulse-summary"><strong>@Dashboard.VehiclesAvailable</strong><span>viaturas disponíveis</span></div>
+            <div class="capacity-bar"><span style="width:@AvailabilityPercent%"></span></div>
+            <div class="capacity-legend"><span><i class="legend-active"></i>Disponíveis</span><span>@Dashboard.VehiclesAvailable de @TotalVehicles</span></div>
+            <div class="pulse-divider"></div>
+            <div class="pulse-row"><span><i class="pulse-dot dot-blue"></i>Fretes em curso</span><strong>@Dashboard.OpenFreights</strong></div>
+            <div class="pulse-row"><span><i class="pulse-dot dot-amber"></i>Ordens de manutenção</span><strong>@Dashboard.ActiveWorkOrders</strong></div>
+            <div class="pulse-row"><span><i class="pulse-dot dot-red"></i>Artigos abaixo do mínimo</span><strong>@Dashboard.LowStockItems</strong></div>
+            <div class="pulse-note">Os indicadores são calculados a partir dos registos da sua empresa.</div>
+        </section>
+    </div>
+
+    <section class="module-section">
+        <div class="panel-heading">
+            <div><span class="section-kicker">SISTEMA INTEGRADO</span><h2>Áreas de trabalho</h2></div>
+            <span class="muted-caption">Um registo partilhado entre toda a operação.</span>
+        </div>
+        <div class="module-grid">
+            @foreach (var module in Modules)
+            {
+                <NavLink href="@($"/workspace/{module.Slug}")" class="module-card">
+                    <span class="module-icon @module.Tone">@module.Icon</span>
+                    <span class="module-copy"><strong>@module.Name</strong><small>@module.Description</small></span>
+                    <span class="module-arrow">↗</span>
+                </NavLink>
+            }
+        </div>
+    </section>
+}
+
+@code {
+    private DashboardSnapshot? Dashboard { get; set; }
+    private int TotalVehicles { get; set; }
+
+    private string CompanyFirstName => Dashboard?.CompanyName.Split(' ', StringSplitOptions.RemoveEmptyEntries).FirstOrDefault() ?? "gestor";
+    private int AvailabilityPercent => TotalVehicles == 0 ? 0 : (int)Math.Round((double)Dashboard!.VehiclesAvailable / TotalVehicles * 100);
+
+    private static readonly (string Slug, string Name, string Description, string Icon, string Tone)[] Modules =
+    [
+        ("transportes", "Transportes", "Pedidos, fretes e viagens", "↗", "module-blue"),
+        ("painel-operacoes", "Painel operações", "KPIs locais de operação", "▤", "module-blue"),
+        ("rotas", "Rotas e tarifas", "Itinerários e preços por cliente", "⌁", "module-blue"),
+        ("resumo-motoristas", "Resumo por motorista", "Fretes encerrados e prémios do mês", "▤", "module-blue"),
+        ("frota", "Frota", "Disponibilidade e utilização", "▱", "module-green"),
+        ("painel-frota", "Painel frota", "Manutenção, custos e disponibilidade", "▤", "module-green"),
+        ("armazem", "Armazém", "Artigos, stock e movimentos", "▦", "module-amber"),
+        ("manutencao", "Manutenção", "Ordens e histórico de activos", "⚙", "module-violet"),
+        ("crm", "Clientes", "Relação comercial e serviços", "◌", "module-rose"),
+        ("painel-clientes", "Painel clientes", "Facturação, cobranças e carteira", "▤", "module-rose"),
+        ("rh", "Recursos humanos", "Trabalhadores e motoristas", "♙", "module-blue"),
+        ("compras", "Compras", "Fornecedores e requisições", "⌑", "module-amber"),
+        ("combustivel", "Combustível", "Abastecimentos e consumo", "◉", "module-green"),
+        ("financas", "Finanças", "Facturação e recebimentos", "◇", "module-violet"),
+        ("painel-financas", "Painel finanças", "Receitas, despesas e tesouraria", "▤", "module-violet"),
+        ("pagamentos-fornecedores", "Pagamentos fornecedores", "Facturas de despesa e liquidações", "Kz", "module-amber"),
+        ("subcontratados", "Subcontratados", "Back-to-back condicionado ao recebimento", "↔", "module-violet"),
+        ("direcao", "Direcção", "Visão executiva local", "⌁", "module-slate"),
+        ("contabilidade", "Contabilidade", "Lançamentos com origem", "≋", "module-blue"),
+        ("documentos", "Documentos", "Evidências ligadas às entidades", "▤", "module-rose"),
+        ("alertas", "Alertas de validade", "Documentos e cartas a vencer", "!", "module-amber"),
+        ("auditoria", "Histórico", "Rasto de actividade da empresa", "◷", "module-slate")
+    ];
+
+    protected override async Task OnInitializedAsync() => await LoadAsync();
+
+    private async Task LoadAsync()
+    {
+        Dashboard = await ErpService.GetDashboardAsync();
+        TotalVehicles = (await ErpService.GetWorkspaceAsync()).Vehicles.Count;
+    }
+
+    private static string Money(decimal amount) => string.Format(CultureInfo.GetCultureInfo("pt-PT"), "{0:N2} Kz", amount);
+    private static string StatusClass(string status) => status switch
+    {
+        "Encerrado" => "status-pill status-green",
+        "Em curso" or "Planeado" => "status-pill status-blue",
+        "Entregue" => "status-pill status-amber",
+        _ => "status-pill status-muted"
+    };
+}

@@ -1,0 +1,165 @@
+- generic [ref=f19e2]:
+  - complementary [ref=f19e3]:
+    - link "S SARES ERP · LOGÍSTICA" [ref=f19e4] [cursor=pointer]:
+      - /url: /
+      - generic [ref=f19e5]: S
+      - generic [ref=f19e6]:
+        - strong [ref=f19e7]: SARES
+        - generic [ref=f19e8]: ERP · LOGÍSTICA
+    - generic [ref=f19e9]: ESPAÇO DE TRABALHO
+    - navigation "Navegação principal" [ref=f19e10]:
+      - link "⌂ Painel geral" [ref=f19e11] [cursor=pointer]:
+        - /url: /
+        - generic [ref=f19e12]: ⌂
+        - generic [ref=f19e13]: Painel geral
+      - generic [ref=f19e14]: OPERAÇÕES
+      - link "↗ Transportes 0" [ref=f19e15] [cursor=pointer]:
+        - /url: /workspace/transportes
+        - generic [ref=f19e16]: ↗
+        - generic [ref=f19e17]: Transportes
+        - generic [ref=f19e18]: "0"
+      - link "⌁ Rotas e tarifas" [ref=f19e19] [cursor=pointer]:
+        - /url: /workspace/rotas
+        - generic [ref=f19e20]: ⌁
+        - generic [ref=f19e21]: Rotas e tarifas
+      - link "▤ Resumo motorista" [ref=f19e22] [cursor=pointer]:
+        - /url: /workspace/resumo-motoristas
+        - generic [ref=f19e23]: ▤
+        - generic [ref=f19e24]: Resumo motorista
+      - link "◇ Liquidações TRP" [ref=f19e25] [cursor=pointer]:
+        - /url: /workspace/liquidacoes
+        - generic [ref=f19e26]: ◇
+        - generic [ref=f19e27]: Liquidações TRP
+      - link "▱ Frota" [ref=f19e28] [cursor=pointer]:
+        - /url: /workspace/frota
+        - generic [ref=f19e29]: ▱
+        - generic [ref=f19e30]: Frota
+      - link "▦ Armazém" [ref=f19e31] [cursor=pointer]:
+        - /url: /workspace/armazem
+        - generic [ref=f19e32]: ▦
+        - generic [ref=f19e33]: Armazém
+      - link "⚙ Manutenção" [ref=f19e34] [cursor=pointer]:
+        - /url: /workspace/manutencao
+        - generic [ref=f19e35]: ⚙
+        - generic [ref=f19e36]: Manutenção
+      - link "◉ Combustível" [ref=f19e37] [cursor=pointer]:
+        - /url: /workspace/combustivel
+        - generic [ref=f19e38]: ◉
+        - generic [ref=f19e39]: Combustível
+      - generic [ref=f19e40]: EMPRESA
+      - link "◌ Clientes" [ref=f19e41] [cursor=pointer]:
+        - /url: /workspace/crm
+        - generic [ref=f19e42]: ◌
+        - generic [ref=f19e43]: Clientes
+      - link "♙ Recursos humanos" [ref=f19e44] [cursor=pointer]:
+        - /url: /workspace/rh
+        - generic [ref=f19e45]: ♙
+        - generic [ref=f19e46]: Recursos humanos
+      - link "⌑ Compras" [ref=f19e47] [cursor=pointer]:
+        - /url: /workspace/compras
+        - generic [ref=f19e48]: ⌑
+        - generic [ref=f19e49]: Compras
+      - link "◇ Finanças" [ref=f19e50] [cursor=pointer]:
+        - /url: /workspace/financas
+        - generic [ref=f19e51]: ◇
+        - generic [ref=f19e52]: Finanças
+      - link "≋ Contabilidade" [ref=f19e53] [cursor=pointer]:
+        - /url: /workspace/contabilidade
+        - generic [ref=f19e54]: ≋
+        - generic [ref=f19e55]: Contabilidade
+      - link "▤ Documentos" [ref=f19e56] [cursor=pointer]:
+        - /url: /workspace/documentos
+        - generic [ref=f19e57]: ▤
+        - generic [ref=f19e58]: Documentos
+      - link "! Alertas de validade 0" [ref=f19e59] [cursor=pointer]:
+        - /url: /workspace/alertas
+        - generic [ref=f19e60]: "!"
+        - generic [ref=f19e61]: Alertas de validade
+        - generic [ref=f19e62]: "0"
+      - generic [ref=f19e63]: ADMINISTRAÇÃO
+      - link "◷ Histórico de actividade" [ref=f19e64] [cursor=pointer]:
+        - /url: /workspace/auditoria
+        - generic [ref=f19e65]: ◷
+        - generic [ref=f19e66]: Histórico de actividade
+      - link "♙ Utilizadores" [ref=f19e67] [cursor=pointer]:
+        - /url: /workspace/utilizadores
+        - generic [ref=f19e68]: ♙
+        - generic [ref=f19e69]: Utilizadores
+    - generic [ref=f19e70]:
+      - generic [ref=f19e73]:
+        - strong [ref=f19e74]: Sistema operacional
+        - generic [ref=f19e75]: Dados protegidos por empresa
+      - generic [ref=f19e76]:
+        - generic [ref=f19e77]: A
+        - generic [ref=f19e78]:
+          - strong [ref=f19e79]: admin@exemple.test
+          - generic [ref=f19e80]: Utilizador autenticado
+        - button "Terminar sessão" [ref=f19e82] [cursor=pointer]: ↪
+  - main [ref=f19e83]:
+    - generic [ref=f19e84]:
+      - generic [ref=f19e85]:
+        - generic [ref=f19e86]: Empresa
+        - generic [ref=f19e87]: /
+        - strong [ref=f19e88]: SARES-ERP
+      - generic [ref=f19e89]:
+        - generic [ref=f19e90]: quarta-feira, 9 dezembro 2026
+        - link "A" [ref=f19e92] [cursor=pointer]:
+          - /url: Account/Manage
+    - generic [ref=f19e94]:
+      - generic [ref=f19e95]:
+        - generic [ref=f19e96]:
+          - generic [ref=f19e97]:
+            - generic [ref=f19e98]: SARES-ERP
+            - generic [ref=f19e99]: /
+            - text: OPERAÇÕES
+          - heading "Liquidações TRP" [level=1] [ref=f19e100]
+          - paragraph [ref=f19e101]: Cálculo, arquivo e controlo de pagamentos dos prestadores de serviços.
+        - button "Nova liquidação ＋" [ref=f19e103] [cursor=pointer]:
+          - text: Nova liquidação
+          - generic [ref=f19e104]: ＋
+      - generic [ref=f19e105]:
+        - generic [ref=f19e106]:
+          - generic [ref=f19e107]: ⌕
+          - textbox "Pesquisar registos" [ref=f19e108]:
+            - /placeholder: Pesquisar nesta área…
+        - generic [ref=f19e109]: 0 registo(s)
+      - generic [ref=f19e111]:
+        - generic [ref=f19e112]:
+          - generic [ref=f19e113]: Liquidações registadas
+          - strong [ref=f19e114]: "0"
+        - generic [ref=f19e115]:
+          - generic [ref=f19e116]: Pendentes
+          - strong [ref=f19e117]: "0"
+        - generic [ref=f19e118]:
+          - generic [ref=f19e119]: Total líquido pago
+          - strong [ref=f19e120]: 0,00 Kz
+      - generic [ref=f19e121]:
+        - generic [ref=f19e122]:
+          - generic [ref=f19e123]:
+            - text: PRESTADORES DE SERVIÇOS
+            - heading "Histórico de liquidações" [level=2] [ref=f19e124]
+          - generic [ref=f19e125]: FRETES · DESPESAS · DESCONTOS
+        - generic [ref=f19e126]:
+          - combobox "Filtrar estado da liquidação" [ref=f19e127]:
+            - option "Todos os estados" [selected]
+            - option "Pendente"
+            - option "Pago"
+          - combobox "Filtrar período da liquidação" [ref=f19e128]:
+            - option "Todos os períodos" [selected]
+        - generic [ref=f19e129]:
+          - generic [ref=f19e130]: ↗
+          - strong [ref=f19e131]: Sem liquidações para apresentar
+          - paragraph [ref=f19e132]: Crie uma liquidação para um prestador com fretes encerrados ainda não liquidados.
+        - generic [ref=f19e133]:
+          - generic [ref=f19e134]: i
+          - generic [ref=f19e135]: A taxa provisória de 10% e o imposto de 6,5% reproduzem o cálculo histórico do TMS e não constituem validação fiscal. As despesas de alimentação são abatidas; o imposto é suportado pela empresa.
+      - generic [ref=f19e136]:
+        - generic [ref=f19e137]:
+          - generic [ref=f19e138]:
+            - text: TRANSFERÊNCIAS A PREPARAR
+            - heading "Listagem para o banco" [level=2] [ref=f19e139]
+          - button "Imprimir lista" [ref=f19e140] [cursor=pointer]
+        - generic [ref=f19e141]: Não há liquidações pendentes de pagamento.
+    - generic [ref=f19e142]:
+      - generic [ref=f19e143]: SARES-ERP · Plataforma integrada de gestão
+      - generic [ref=f19e144]: Angola 2026

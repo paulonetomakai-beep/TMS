@@ -1,0 +1,219 @@
+[     153ms] [INFO] [2026-12-09T21:07:22.581Z] Information: Normalizing '_blazor' to 'http://127.0.0.1:5221/_blazor'. @ http://127.0.0.1:5221/_framework/blazor.web.69gtqladhm.js:1
+[     208ms] [INFO] [2026-12-09T21:07:22.636Z] Information: WebSocket connected to ws://127.0.0.1:5221/_blazor?id=ju3bNxZe47oQ0FIxsqmcbQ. @ http://127.0.0.1:5221/_framework/blazor.web.69gtqladhm.js:1
+[  131612ms] [ERROR] [2026-12-09T21:09:34.038Z] Error: Connection disconnected with error 'Error: WebSocket closed with status code: 1006 (no reason given).'. @ http://127.0.0.1:5221/_framework/blazor.web.69gtqladhm.js:1
+[  131647ms] [INFO] [2026-12-09T21:09:34.074Z] Information: Normalizing '_blazor' to 'http://127.0.0.1:5221/_blazor'. @ http://127.0.0.1:5221/_framework/blazor.web.69gtqladhm.js:1
+[  131662ms] [ERROR] Failed to load resource: net::ERR_CONNECTION_REFUSED @ http://127.0.0.1:5221/_blazor/negotiate?negotiateVersion=1:1
+[  131664ms] [WARNING] [2026-12-09T21:09:34.091Z] Warning: Error from HTTP request. TypeError: Failed to fetch. @ http://127.0.0.1:5221/_framework/blazor.web.69gtqladhm.js:1
+[  131664ms] [ERROR] [2026-12-09T21:09:34.091Z] Error: Failed to complete negotiation with the server: TypeError: Failed to fetch @ http://127.0.0.1:5221/_framework/blazor.web.69gtqladhm.js:1
+[  131665ms] [ERROR] [2026-12-09T21:09:34.093Z] Error: Failed to start the connection: Error: Failed to complete negotiation with the server: TypeError: Failed to fetch @ http://127.0.0.1:5221/_framework/blazor.web.69gtqladhm.js:1
+[  131666ms] [ERROR] [2026-12-09T21:09:34.093Z] Error: Error: Failed to complete negotiation with the server: TypeError: Failed to fetch @ http://127.0.0.1:5221/_framework/blazor.web.69gtqladhm.js:1
+[  131667ms] [ERROR] [2026-12-09T21:09:34.094Z] Error: Error: Failed to complete negotiation with the server: TypeError: Failed to fetch @ http://127.0.0.1:5221/_framework/blazor.web.69gtqladhm.js:1
+[  131668ms] [INFO] [2026-12-09T21:09:34.096Z] Information: Normalizing '_blazor' to 'http://127.0.0.1:5221/_blazor'. @ http://127.0.0.1:5221/_framework/blazor.web.69gtqladhm.js:1
+[  131671ms] [ERROR] Failed to load resource: net::ERR_CONNECTION_REFUSED @ http://127.0.0.1:5221/_blazor/negotiate?negotiateVersion=1:1
+[  131671ms] [WARNING] [2026-12-09T21:09:34.099Z] Warning: Error from HTTP request. TypeError: Failed to fetch. @ http://127.0.0.1:5221/_framework/blazor.web.69gtqladhm.js:1
+[  131671ms] [ERROR] [2026-12-09T21:09:34.099Z] Error: Failed to complete negotiation with the server: TypeError: Failed to fetch @ http://127.0.0.1:5221/_framework/blazor.web.69gtqladhm.js:1
+[  131671ms] [ERROR] [2026-12-09T21:09:34.099Z] Error: Failed to start the connection: Error: Failed to complete negotiation with the server: TypeError: Failed to fetch @ http://127.0.0.1:5221/_framework/blazor.web.69gtqladhm.js:1
+[  131672ms] [ERROR] [2026-12-09T21:09:34.099Z] Error: Error: Failed to complete negotiation with the server: TypeError: Failed to fetch @ http://127.0.0.1:5221/_framework/blazor.web.69gtqladhm.js:1
+[  131672ms] [ERROR] [2026-12-09T21:09:34.099Z] Error: Error: Failed to complete negotiation with the server: TypeError: Failed to fetch @ http://127.0.0.1:5221/_framework/blazor.web.69gtqladhm.js:1
+[  131672ms] [INFO] [2026-12-09T21:09:34.100Z] Information: Normalizing '_blazor' to 'http://127.0.0.1:5221/_blazor'. @ http://127.0.0.1:5221/_framework/blazor.web.69gtqladhm.js:1
+[  131676ms] [ERROR] Failed to load resource: net::ERR_CONNECTION_REFUSED @ http://127.0.0.1:5221/_blazor/negotiate?negotiateVersion=1:1
+[  131677ms] [WARNING] [2026-12-09T21:09:34.104Z] Warning: Error from HTTP request. TypeError: Failed to fetch. @ http://127.0.0.1:5221/_framework/blazor.web.69gtqladhm.js:1
+[  131677ms] [ERROR] [2026-12-09T21:09:34.104Z] Error: Failed to complete negotiation with the server: TypeError: Failed to fetch @ http://127.0.0.1:5221/_framework/blazor.web.69gtqladhm.js:1
+[  131677ms] [ERROR] [2026-12-09T21:09:34.104Z] Error: Failed to start the connection: Error: Failed to complete negotiation with the server: TypeError: Failed to fetch @ http://127.0.0.1:5221/_framework/blazor.web.69gtqladhm.js:1
+[  131677ms] [ERROR] [2026-12-09T21:09:34.105Z] Error: Error: Failed to complete negotiation with the server: TypeError: Failed to fetch @ http://127.0.0.1:5221/_framework/blazor.web.69gtqladhm.js:1
+[  131677ms] [ERROR] [2026-12-09T21:09:34.105Z] Error: Error: Failed to complete negotiation with the server: TypeError: Failed to fetch @ http://127.0.0.1:5221/_framework/blazor.web.69gtqladhm.js:1
+[  131678ms] [INFO] [2026-12-09T21:09:34.105Z] Information: Normalizing '_blazor' to 'http://127.0.0.1:5221/_blazor'. @ http://127.0.0.1:5221/_framework/blazor.web.69gtqladhm.js:1
+[  131682ms] [ERROR] Failed to load resource: net::ERR_CONNECTION_REFUSED @ http://127.0.0.1:5221/_blazor/negotiate?negotiateVersion=1:1
+[  131683ms] [WARNING] [2026-12-09T21:09:34.110Z] Warning: Error from HTTP request. TypeError: Failed to fetch. @ http://127.0.0.1:5221/_framework/blazor.web.69gtqladhm.js:1
+[  131683ms] [ERROR] [2026-12-09T21:09:34.110Z] Error: Failed to complete negotiation with the server: TypeError: Failed to fetch @ http://127.0.0.1:5221/_framework/blazor.web.69gtqladhm.js:1
+[  131683ms] [ERROR] [2026-12-09T21:09:34.110Z] Error: Failed to start the connection: Error: Failed to complete negotiation with the server: TypeError: Failed to fetch @ http://127.0.0.1:5221/_framework/blazor.web.69gtqladhm.js:1
+[  131683ms] [ERROR] [2026-12-09T21:09:34.110Z] Error: Error: Failed to complete negotiation with the server: TypeError: Failed to fetch @ http://127.0.0.1:5221/_framework/blazor.web.69gtqladhm.js:1
+[  131683ms] [ERROR] [2026-12-09T21:09:34.111Z] Error: Error: Failed to complete negotiation with the server: TypeError: Failed to fetch @ http://127.0.0.1:5221/_framework/blazor.web.69gtqladhm.js:1
+[  131683ms] [INFO] [2026-12-09T21:09:34.111Z] Information: Normalizing '_blazor' to 'http://127.0.0.1:5221/_blazor'. @ http://127.0.0.1:5221/_framework/blazor.web.69gtqladhm.js:1
+[  131686ms] [ERROR] Failed to load resource: net::ERR_CONNECTION_REFUSED @ http://127.0.0.1:5221/_blazor/negotiate?negotiateVersion=1:1
+[  131686ms] [WARNING] [2026-12-09T21:09:34.114Z] Warning: Error from HTTP request. TypeError: Failed to fetch. @ http://127.0.0.1:5221/_framework/blazor.web.69gtqladhm.js:1
+[  131687ms] [ERROR] [2026-12-09T21:09:34.114Z] Error: Failed to complete negotiation with the server: TypeError: Failed to fetch @ http://127.0.0.1:5221/_framework/blazor.web.69gtqladhm.js:1
+[  131687ms] [ERROR] [2026-12-09T21:09:34.114Z] Error: Failed to start the connection: Error: Failed to complete negotiation with the server: TypeError: Failed to fetch @ http://127.0.0.1:5221/_framework/blazor.web.69gtqladhm.js:1
+[  131687ms] [ERROR] [2026-12-09T21:09:34.114Z] Error: Error: Failed to complete negotiation with the server: TypeError: Failed to fetch @ http://127.0.0.1:5221/_framework/blazor.web.69gtqladhm.js:1
+[  131687ms] [ERROR] [2026-12-09T21:09:34.114Z] Error: Error: Failed to complete negotiation with the server: TypeError: Failed to fetch @ http://127.0.0.1:5221/_framework/blazor.web.69gtqladhm.js:1
+[  131687ms] [INFO] [2026-12-09T21:09:34.115Z] Information: Normalizing '_blazor' to 'http://127.0.0.1:5221/_blazor'. @ http://127.0.0.1:5221/_framework/blazor.web.69gtqladhm.js:1
+[  131691ms] [ERROR] Failed to load resource: net::ERR_CONNECTION_REFUSED @ http://127.0.0.1:5221/_blazor/negotiate?negotiateVersion=1:1
+[  131691ms] [WARNING] [2026-12-09T21:09:34.118Z] Warning: Error from HTTP request. TypeError: Failed to fetch. @ http://127.0.0.1:5221/_framework/blazor.web.69gtqladhm.js:1
+[  131691ms] [ERROR] [2026-12-09T21:09:34.118Z] Error: Failed to complete negotiation with the server: TypeError: Failed to fetch @ http://127.0.0.1:5221/_framework/blazor.web.69gtqladhm.js:1
+[  131691ms] [ERROR] [2026-12-09T21:09:34.119Z] Error: Failed to start the connection: Error: Failed to complete negotiation with the server: TypeError: Failed to fetch @ http://127.0.0.1:5221/_framework/blazor.web.69gtqladhm.js:1
+[  131692ms] [ERROR] [2026-12-09T21:09:34.119Z] Error: Error: Failed to complete negotiation with the server: TypeError: Failed to fetch @ http://127.0.0.1:5221/_framework/blazor.web.69gtqladhm.js:1
+[  131692ms] [ERROR] [2026-12-09T21:09:34.119Z] Error: Error: Failed to complete negotiation with the server: TypeError: Failed to fetch @ http://127.0.0.1:5221/_framework/blazor.web.69gtqladhm.js:1
+[  131692ms] [INFO] [2026-12-09T21:09:34.120Z] Information: Normalizing '_blazor' to 'http://127.0.0.1:5221/_blazor'. @ http://127.0.0.1:5221/_framework/blazor.web.69gtqladhm.js:1
+[  131695ms] [ERROR] Failed to load resource: net::ERR_CONNECTION_REFUSED @ http://127.0.0.1:5221/_blazor/negotiate?negotiateVersion=1:1
+[  131695ms] [WARNING] [2026-12-09T21:09:34.122Z] Warning: Error from HTTP request. TypeError: Failed to fetch. @ http://127.0.0.1:5221/_framework/blazor.web.69gtqladhm.js:1
+[  131695ms] [ERROR] [2026-12-09T21:09:34.122Z] Error: Failed to complete negotiation with the server: TypeError: Failed to fetch @ http://127.0.0.1:5221/_framework/blazor.web.69gtqladhm.js:1
+[  131695ms] [ERROR] [2026-12-09T21:09:34.122Z] Error: Failed to start the connection: Error: Failed to complete negotiation with the server: TypeError: Failed to fetch @ http://127.0.0.1:5221/_framework/blazor.web.69gtqladhm.js:1
+[  131695ms] [ERROR] [2026-12-09T21:09:34.123Z] Error: Error: Failed to complete negotiation with the server: TypeError: Failed to fetch @ http://127.0.0.1:5221/_framework/blazor.web.69gtqladhm.js:1
+[  131695ms] [ERROR] [2026-12-09T21:09:34.123Z] Error: Error: Failed to complete negotiation with the server: TypeError: Failed to fetch @ http://127.0.0.1:5221/_framework/blazor.web.69gtqladhm.js:1
+[  131696ms] [INFO] [2026-12-09T21:09:34.123Z] Information: Normalizing '_blazor' to 'http://127.0.0.1:5221/_blazor'. @ http://127.0.0.1:5221/_framework/blazor.web.69gtqladhm.js:1
+[  131698ms] [ERROR] Failed to load resource: net::ERR_CONNECTION_REFUSED @ http://127.0.0.1:5221/_blazor/negotiate?negotiateVersion=1:1
+[  131698ms] [WARNING] [2026-12-09T21:09:34.126Z] Warning: Error from HTTP request. TypeError: Failed to fetch. @ http://127.0.0.1:5221/_framework/blazor.web.69gtqladhm.js:1
+[  131699ms] [ERROR] [2026-12-09T21:09:34.126Z] Error: Failed to complete negotiation with the server: TypeError: Failed to fetch @ http://127.0.0.1:5221/_framework/blazor.web.69gtqladhm.js:1
+[  131699ms] [ERROR] [2026-12-09T21:09:34.126Z] Error: Failed to start the connection: Error: Failed to complete negotiation with the server: TypeError: Failed to fetch @ http://127.0.0.1:5221/_framework/blazor.web.69gtqladhm.js:1
+[  131699ms] [ERROR] [2026-12-09T21:09:34.126Z] Error: Error: Failed to complete negotiation with the server: TypeError: Failed to fetch @ http://127.0.0.1:5221/_framework/blazor.web.69gtqladhm.js:1
+[  131699ms] [ERROR] [2026-12-09T21:09:34.126Z] Error: Error: Failed to complete negotiation with the server: TypeError: Failed to fetch @ http://127.0.0.1:5221/_framework/blazor.web.69gtqladhm.js:1
+[  131699ms] [INFO] [2026-12-09T21:09:34.127Z] Information: Normalizing '_blazor' to 'http://127.0.0.1:5221/_blazor'. @ http://127.0.0.1:5221/_framework/blazor.web.69gtqladhm.js:1
+[  131702ms] [ERROR] Failed to load resource: net::ERR_CONNECTION_REFUSED @ http://127.0.0.1:5221/_blazor/negotiate?negotiateVersion=1:1
+[  131702ms] [WARNING] [2026-12-09T21:09:34.130Z] Warning: Error from HTTP request. TypeError: Failed to fetch. @ http://127.0.0.1:5221/_framework/blazor.web.69gtqladhm.js:1
+[  131702ms] [ERROR] [2026-12-09T21:09:34.130Z] Error: Failed to complete negotiation with the server: TypeError: Failed to fetch @ http://127.0.0.1:5221/_framework/blazor.web.69gtqladhm.js:1
+[  131702ms] [ERROR] [2026-12-09T21:09:34.130Z] Error: Failed to start the connection: Error: Failed to complete negotiation with the server: TypeError: Failed to fetch @ http://127.0.0.1:5221/_framework/blazor.web.69gtqladhm.js:1
+[  131703ms] [ERROR] [2026-12-09T21:09:34.130Z] Error: Error: Failed to complete negotiation with the server: TypeError: Failed to fetch @ http://127.0.0.1:5221/_framework/blazor.web.69gtqladhm.js:1
+[  131703ms] [ERROR] [2026-12-09T21:09:34.130Z] Error: Error: Failed to complete negotiation with the server: TypeError: Failed to fetch @ http://127.0.0.1:5221/_framework/blazor.web.69gtqladhm.js:1
+[  131703ms] [INFO] [2026-12-09T21:09:34.131Z] Information: Normalizing '_blazor' to 'http://127.0.0.1:5221/_blazor'. @ http://127.0.0.1:5221/_framework/blazor.web.69gtqladhm.js:1
+[  131721ms] [ERROR] Failed to load resource: net::ERR_CONNECTION_REFUSED @ http://127.0.0.1:5221/_blazor/negotiate?negotiateVersion=1:1
+[  131722ms] [WARNING] [2026-12-09T21:09:34.149Z] Warning: Error from HTTP request. TypeError: Failed to fetch. @ http://127.0.0.1:5221/_framework/blazor.web.69gtqladhm.js:1
+[  131722ms] [ERROR] [2026-12-09T21:09:34.149Z] Error: Failed to complete negotiation with the server: TypeError: Failed to fetch @ http://127.0.0.1:5221/_framework/blazor.web.69gtqladhm.js:1
+[  131722ms] [ERROR] [2026-12-09T21:09:34.149Z] Error: Failed to start the connection: Error: Failed to complete negotiation with the server: TypeError: Failed to fetch @ http://127.0.0.1:5221/_framework/blazor.web.69gtqladhm.js:1
+[  131722ms] [ERROR] [2026-12-09T21:09:34.150Z] Error: Error: Failed to complete negotiation with the server: TypeError: Failed to fetch @ http://127.0.0.1:5221/_framework/blazor.web.69gtqladhm.js:1
+[  131723ms] [ERROR] [2026-12-09T21:09:34.150Z] Error: Error: Failed to complete negotiation with the server: TypeError: Failed to fetch @ http://127.0.0.1:5221/_framework/blazor.web.69gtqladhm.js:1
+[  136750ms] [INFO] [2026-12-09T21:09:39.178Z] Information: Normalizing '_blazor' to 'http://127.0.0.1:5221/_blazor'. @ http://127.0.0.1:5221/_framework/blazor.web.69gtqladhm.js:1
+[  136754ms] [ERROR] Failed to load resource: net::ERR_CONNECTION_REFUSED @ http://127.0.0.1:5221/_blazor/negotiate?negotiateVersion=1:1
+[  136754ms] [WARNING] [2026-12-09T21:09:39.181Z] Warning: Error from HTTP request. TypeError: Failed to fetch. @ http://127.0.0.1:5221/_framework/blazor.web.69gtqladhm.js:1
+[  136754ms] [ERROR] [2026-12-09T21:09:39.181Z] Error: Failed to complete negotiation with the server: TypeError: Failed to fetch @ http://127.0.0.1:5221/_framework/blazor.web.69gtqladhm.js:1
+[  136754ms] [ERROR] [2026-12-09T21:09:39.181Z] Error: Failed to start the connection: Error: Failed to complete negotiation with the server: TypeError: Failed to fetch @ http://127.0.0.1:5221/_framework/blazor.web.69gtqladhm.js:1
+[  136754ms] [ERROR] [2026-12-09T21:09:39.181Z] Error: Error: Failed to complete negotiation with the server: TypeError: Failed to fetch @ http://127.0.0.1:5221/_framework/blazor.web.69gtqladhm.js:1
+[  136754ms] [ERROR] [2026-12-09T21:09:39.182Z] Error: Error: Failed to complete negotiation with the server: TypeError: Failed to fetch @ http://127.0.0.1:5221/_framework/blazor.web.69gtqladhm.js:1
+[  141774ms] [INFO] [2026-12-09T21:09:44.202Z] Information: Normalizing '_blazor' to 'http://127.0.0.1:5221/_blazor'. @ http://127.0.0.1:5221/_framework/blazor.web.69gtqladhm.js:1
+[  141778ms] [ERROR] Failed to load resource: net::ERR_CONNECTION_REFUSED @ http://127.0.0.1:5221/_blazor/negotiate?negotiateVersion=1:1
+[  141778ms] [WARNING] [2026-12-09T21:09:44.206Z] Warning: Error from HTTP request. TypeError: Failed to fetch. @ http://127.0.0.1:5221/_framework/blazor.web.69gtqladhm.js:1
+[  141778ms] [ERROR] [2026-12-09T21:09:44.206Z] Error: Failed to complete negotiation with the server: TypeError: Failed to fetch @ http://127.0.0.1:5221/_framework/blazor.web.69gtqladhm.js:1
+[  141778ms] [ERROR] [2026-12-09T21:09:44.206Z] Error: Failed to start the connection: Error: Failed to complete negotiation with the server: TypeError: Failed to fetch @ http://127.0.0.1:5221/_framework/blazor.web.69gtqladhm.js:1
+[  141779ms] [ERROR] [2026-12-09T21:09:44.206Z] Error: Error: Failed to complete negotiation with the server: TypeError: Failed to fetch @ http://127.0.0.1:5221/_framework/blazor.web.69gtqladhm.js:1
+[  141779ms] [ERROR] [2026-12-09T21:09:44.206Z] Error: Error: Failed to complete negotiation with the server: TypeError: Failed to fetch @ http://127.0.0.1:5221/_framework/blazor.web.69gtqladhm.js:1
+[  146809ms] [INFO] [2026-12-09T21:09:49.236Z] Information: Normalizing '_blazor' to 'http://127.0.0.1:5221/_blazor'. @ http://127.0.0.1:5221/_framework/blazor.web.69gtqladhm.js:1
+[  146812ms] [ERROR] Failed to load resource: net::ERR_CONNECTION_REFUSED @ http://127.0.0.1:5221/_blazor/negotiate?negotiateVersion=1:1
+[  146812ms] [WARNING] [2026-12-09T21:09:49.239Z] Warning: Error from HTTP request. TypeError: Failed to fetch. @ http://127.0.0.1:5221/_framework/blazor.web.69gtqladhm.js:1
+[  146812ms] [ERROR] [2026-12-09T21:09:49.240Z] Error: Failed to complete negotiation with the server: TypeError: Failed to fetch @ http://127.0.0.1:5221/_framework/blazor.web.69gtqladhm.js:1
+[  146812ms] [ERROR] [2026-12-09T21:09:49.240Z] Error: Failed to start the connection: Error: Failed to complete negotiation with the server: TypeError: Failed to fetch @ http://127.0.0.1:5221/_framework/blazor.web.69gtqladhm.js:1
+[  146812ms] [ERROR] [2026-12-09T21:09:49.240Z] Error: Error: Failed to complete negotiation with the server: TypeError: Failed to fetch @ http://127.0.0.1:5221/_framework/blazor.web.69gtqladhm.js:1
+[  146812ms] [ERROR] [2026-12-09T21:09:49.240Z] Error: Error: Failed to complete negotiation with the server: TypeError: Failed to fetch @ http://127.0.0.1:5221/_framework/blazor.web.69gtqladhm.js:1
+[  151847ms] [INFO] [2026-12-09T21:09:54.275Z] Information: Normalizing '_blazor' to 'http://127.0.0.1:5221/_blazor'. @ http://127.0.0.1:5221/_framework/blazor.web.69gtqladhm.js:1
+[  151850ms] [ERROR] Failed to load resource: net::ERR_CONNECTION_REFUSED @ http://127.0.0.1:5221/_blazor/negotiate?negotiateVersion=1:1
+[  151850ms] [WARNING] [2026-12-09T21:09:54.277Z] Warning: Error from HTTP request. TypeError: Failed to fetch. @ http://127.0.0.1:5221/_framework/blazor.web.69gtqladhm.js:1
+[  151850ms] [ERROR] [2026-12-09T21:09:54.278Z] Error: Failed to complete negotiation with the server: TypeError: Failed to fetch @ http://127.0.0.1:5221/_framework/blazor.web.69gtqladhm.js:1
+[  151850ms] [ERROR] [2026-12-09T21:09:54.278Z] Error: Failed to start the connection: Error: Failed to complete negotiation with the server: TypeError: Failed to fetch @ http://127.0.0.1:5221/_framework/blazor.web.69gtqladhm.js:1
+[  151850ms] [ERROR] [2026-12-09T21:09:54.278Z] Error: Error: Failed to complete negotiation with the server: TypeError: Failed to fetch @ http://127.0.0.1:5221/_framework/blazor.web.69gtqladhm.js:1
+[  151850ms] [ERROR] [2026-12-09T21:09:54.278Z] Error: Error: Failed to complete negotiation with the server: TypeError: Failed to fetch @ http://127.0.0.1:5221/_framework/blazor.web.69gtqladhm.js:1
+[  156880ms] [INFO] [2026-12-09T21:09:59.308Z] Information: Normalizing '_blazor' to 'http://127.0.0.1:5221/_blazor'. @ http://127.0.0.1:5221/_framework/blazor.web.69gtqladhm.js:1
+[  156883ms] [ERROR] Failed to load resource: net::ERR_CONNECTION_REFUSED @ http://127.0.0.1:5221/_blazor/negotiate?negotiateVersion=1:1
+[  156883ms] [WARNING] [2026-12-09T21:09:59.310Z] Warning: Error from HTTP request. TypeError: Failed to fetch. @ http://127.0.0.1:5221/_framework/blazor.web.69gtqladhm.js:1
+[  156883ms] [ERROR] [2026-12-09T21:09:59.310Z] Error: Failed to complete negotiation with the server: TypeError: Failed to fetch @ http://127.0.0.1:5221/_framework/blazor.web.69gtqladhm.js:1
+[  156883ms] [ERROR] [2026-12-09T21:09:59.311Z] Error: Failed to start the connection: Error: Failed to complete negotiation with the server: TypeError: Failed to fetch @ http://127.0.0.1:5221/_framework/blazor.web.69gtqladhm.js:1
+[  156883ms] [ERROR] [2026-12-09T21:09:59.311Z] Error: Error: Failed to complete negotiation with the server: TypeError: Failed to fetch @ http://127.0.0.1:5221/_framework/blazor.web.69gtqladhm.js:1
+[  156883ms] [ERROR] [2026-12-09T21:09:59.311Z] Error: Error: Failed to complete negotiation with the server: TypeError: Failed to fetch @ http://127.0.0.1:5221/_framework/blazor.web.69gtqladhm.js:1
+[  161901ms] [INFO] [2026-12-09T21:10:04.328Z] Information: Normalizing '_blazor' to 'http://127.0.0.1:5221/_blazor'. @ http://127.0.0.1:5221/_framework/blazor.web.69gtqladhm.js:1
+[  161903ms] [ERROR] Failed to load resource: net::ERR_CONNECTION_REFUSED @ http://127.0.0.1:5221/_blazor/negotiate?negotiateVersion=1:1
+[  161904ms] [WARNING] [2026-12-09T21:10:04.331Z] Warning: Error from HTTP request. TypeError: Failed to fetch. @ http://127.0.0.1:5221/_framework/blazor.web.69gtqladhm.js:1
+[  161904ms] [ERROR] [2026-12-09T21:10:04.331Z] Error: Failed to complete negotiation with the server: TypeError: Failed to fetch @ http://127.0.0.1:5221/_framework/blazor.web.69gtqladhm.js:1
+[  161904ms] [ERROR] [2026-12-09T21:10:04.331Z] Error: Failed to start the connection: Error: Failed to complete negotiation with the server: TypeError: Failed to fetch @ http://127.0.0.1:5221/_framework/blazor.web.69gtqladhm.js:1
+[  161904ms] [ERROR] [2026-12-09T21:10:04.331Z] Error: Error: Failed to complete negotiation with the server: TypeError: Failed to fetch @ http://127.0.0.1:5221/_framework/blazor.web.69gtqladhm.js:1
+[  161904ms] [ERROR] [2026-12-09T21:10:04.331Z] Error: Error: Failed to complete negotiation with the server: TypeError: Failed to fetch @ http://127.0.0.1:5221/_framework/blazor.web.69gtqladhm.js:1
+[  166924ms] [INFO] [2026-12-09T21:10:09.352Z] Information: Normalizing '_blazor' to 'http://127.0.0.1:5221/_blazor'. @ http://127.0.0.1:5221/_framework/blazor.web.69gtqladhm.js:1
+[  166927ms] [ERROR] Failed to load resource: net::ERR_CONNECTION_REFUSED @ http://127.0.0.1:5221/_blazor/negotiate?negotiateVersion=1:1
+[  166927ms] [WARNING] [2026-12-09T21:10:09.355Z] Warning: Error from HTTP request. TypeError: Failed to fetch. @ http://127.0.0.1:5221/_framework/blazor.web.69gtqladhm.js:1
+[  166927ms] [ERROR] [2026-12-09T21:10:09.355Z] Error: Failed to complete negotiation with the server: TypeError: Failed to fetch @ http://127.0.0.1:5221/_framework/blazor.web.69gtqladhm.js:1
+[  166927ms] [ERROR] [2026-12-09T21:10:09.355Z] Error: Failed to start the connection: Error: Failed to complete negotiation with the server: TypeError: Failed to fetch @ http://127.0.0.1:5221/_framework/blazor.web.69gtqladhm.js:1
+[  166927ms] [ERROR] [2026-12-09T21:10:09.355Z] Error: Error: Failed to complete negotiation with the server: TypeError: Failed to fetch @ http://127.0.0.1:5221/_framework/blazor.web.69gtqladhm.js:1
+[  166928ms] [ERROR] [2026-12-09T21:10:09.355Z] Error: Error: Failed to complete negotiation with the server: TypeError: Failed to fetch @ http://127.0.0.1:5221/_framework/blazor.web.69gtqladhm.js:1
+[  171956ms] [INFO] [2026-12-09T21:10:14.384Z] Information: Normalizing '_blazor' to 'http://127.0.0.1:5221/_blazor'. @ http://127.0.0.1:5221/_framework/blazor.web.69gtqladhm.js:1
+[  171959ms] [ERROR] Failed to load resource: net::ERR_CONNECTION_REFUSED @ http://127.0.0.1:5221/_blazor/negotiate?negotiateVersion=1:1
+[  171959ms] [WARNING] [2026-12-09T21:10:14.387Z] Warning: Error from HTTP request. TypeError: Failed to fetch. @ http://127.0.0.1:5221/_framework/blazor.web.69gtqladhm.js:1
+[  171960ms] [ERROR] [2026-12-09T21:10:14.387Z] Error: Failed to complete negotiation with the server: TypeError: Failed to fetch @ http://127.0.0.1:5221/_framework/blazor.web.69gtqladhm.js:1
+[  171960ms] [ERROR] [2026-12-09T21:10:14.387Z] Error: Failed to start the connection: Error: Failed to complete negotiation with the server: TypeError: Failed to fetch @ http://127.0.0.1:5221/_framework/blazor.web.69gtqladhm.js:1
+[  171960ms] [ERROR] [2026-12-09T21:10:14.387Z] Error: Error: Failed to complete negotiation with the server: TypeError: Failed to fetch @ http://127.0.0.1:5221/_framework/blazor.web.69gtqladhm.js:1
+[  171960ms] [ERROR] [2026-12-09T21:10:14.387Z] Error: Error: Failed to complete negotiation with the server: TypeError: Failed to fetch @ http://127.0.0.1:5221/_framework/blazor.web.69gtqladhm.js:1
+[  176981ms] [INFO] [2026-12-09T21:10:19.408Z] Information: Normalizing '_blazor' to 'http://127.0.0.1:5221/_blazor'. @ http://127.0.0.1:5221/_framework/blazor.web.69gtqladhm.js:1
+[  176983ms] [ERROR] Failed to load resource: net::ERR_CONNECTION_REFUSED @ http://127.0.0.1:5221/_blazor/negotiate?negotiateVersion=1:1
+[  176984ms] [WARNING] [2026-12-09T21:10:19.411Z] Warning: Error from HTTP request. TypeError: Failed to fetch. @ http://127.0.0.1:5221/_framework/blazor.web.69gtqladhm.js:1
+[  176984ms] [ERROR] [2026-12-09T21:10:19.411Z] Error: Failed to complete negotiation with the server: TypeError: Failed to fetch @ http://127.0.0.1:5221/_framework/blazor.web.69gtqladhm.js:1
+[  176984ms] [ERROR] [2026-12-09T21:10:19.411Z] Error: Failed to start the connection: Error: Failed to complete negotiation with the server: TypeError: Failed to fetch @ http://127.0.0.1:5221/_framework/blazor.web.69gtqladhm.js:1
+[  176984ms] [ERROR] [2026-12-09T21:10:19.411Z] Error: Error: Failed to complete negotiation with the server: TypeError: Failed to fetch @ http://127.0.0.1:5221/_framework/blazor.web.69gtqladhm.js:1
+[  176984ms] [ERROR] [2026-12-09T21:10:19.411Z] Error: Error: Failed to complete negotiation with the server: TypeError: Failed to fetch @ http://127.0.0.1:5221/_framework/blazor.web.69gtqladhm.js:1
+[  182016ms] [INFO] [2026-12-09T21:10:24.443Z] Information: Normalizing '_blazor' to 'http://127.0.0.1:5221/_blazor'. @ http://127.0.0.1:5221/_framework/blazor.web.69gtqladhm.js:1
+[  182019ms] [ERROR] Failed to load resource: net::ERR_CONNECTION_REFUSED @ http://127.0.0.1:5221/_blazor/negotiate?negotiateVersion=1:1
+[  182019ms] [WARNING] [2026-12-09T21:10:24.446Z] Warning: Error from HTTP request. TypeError: Failed to fetch. @ http://127.0.0.1:5221/_framework/blazor.web.69gtqladhm.js:1
+[  182019ms] [ERROR] [2026-12-09T21:10:24.446Z] Error: Failed to complete negotiation with the server: TypeError: Failed to fetch @ http://127.0.0.1:5221/_framework/blazor.web.69gtqladhm.js:1
+[  182019ms] [ERROR] [2026-12-09T21:10:24.446Z] Error: Failed to start the connection: Error: Failed to complete negotiation with the server: TypeError: Failed to fetch @ http://127.0.0.1:5221/_framework/blazor.web.69gtqladhm.js:1
+[  182019ms] [ERROR] [2026-12-09T21:10:24.447Z] Error: Error: Failed to complete negotiation with the server: TypeError: Failed to fetch @ http://127.0.0.1:5221/_framework/blazor.web.69gtqladhm.js:1
+[  182019ms] [ERROR] [2026-12-09T21:10:24.447Z] Error: Error: Failed to complete negotiation with the server: TypeError: Failed to fetch @ http://127.0.0.1:5221/_framework/blazor.web.69gtqladhm.js:1
+[  212191ms] [INFO] [2026-12-09T21:10:54.619Z] Information: Normalizing '_blazor' to 'http://127.0.0.1:5221/_blazor'. @ http://127.0.0.1:5221/_framework/blazor.web.69gtqladhm.js:1
+[  212195ms] [ERROR] Failed to load resource: net::ERR_CONNECTION_REFUSED @ http://127.0.0.1:5221/_blazor/negotiate?negotiateVersion=1:1
+[  212195ms] [WARNING] [2026-12-09T21:10:54.622Z] Warning: Error from HTTP request. TypeError: Failed to fetch. @ http://127.0.0.1:5221/_framework/blazor.web.69gtqladhm.js:1
+[  212195ms] [ERROR] [2026-12-09T21:10:54.623Z] Error: Failed to complete negotiation with the server: TypeError: Failed to fetch @ http://127.0.0.1:5221/_framework/blazor.web.69gtqladhm.js:1
+[  212195ms] [ERROR] [2026-12-09T21:10:54.623Z] Error: Failed to start the connection: Error: Failed to complete negotiation with the server: TypeError: Failed to fetch @ http://127.0.0.1:5221/_framework/blazor.web.69gtqladhm.js:1
+[  212195ms] [ERROR] [2026-12-09T21:10:54.623Z] Error: Error: Failed to complete negotiation with the server: TypeError: Failed to fetch @ http://127.0.0.1:5221/_framework/blazor.web.69gtqladhm.js:1
+[  212196ms] [ERROR] [2026-12-09T21:10:54.623Z] Error: Error: Failed to complete negotiation with the server: TypeError: Failed to fetch @ http://127.0.0.1:5221/_framework/blazor.web.69gtqladhm.js:1
+[  242320ms] [INFO] [2026-12-09T21:11:24.747Z] Information: Normalizing '_blazor' to 'http://127.0.0.1:5221/_blazor'. @ http://127.0.0.1:5221/_framework/blazor.web.69gtqladhm.js:1
+[  242325ms] [ERROR] Failed to load resource: net::ERR_CONNECTION_REFUSED @ http://127.0.0.1:5221/_blazor/negotiate?negotiateVersion=1:1
+[  242325ms] [WARNING] [2026-12-09T21:11:24.752Z] Warning: Error from HTTP request. TypeError: Failed to fetch. @ http://127.0.0.1:5221/_framework/blazor.web.69gtqladhm.js:1
+[  242325ms] [ERROR] [2026-12-09T21:11:24.753Z] Error: Failed to complete negotiation with the server: TypeError: Failed to fetch @ http://127.0.0.1:5221/_framework/blazor.web.69gtqladhm.js:1
+[  242325ms] [ERROR] [2026-12-09T21:11:24.753Z] Error: Failed to start the connection: Error: Failed to complete negotiation with the server: TypeError: Failed to fetch @ http://127.0.0.1:5221/_framework/blazor.web.69gtqladhm.js:1
+[  242325ms] [ERROR] [2026-12-09T21:11:24.753Z] Error: Error: Failed to complete negotiation with the server: TypeError: Failed to fetch @ http://127.0.0.1:5221/_framework/blazor.web.69gtqladhm.js:1
+[  242325ms] [ERROR] [2026-12-09T21:11:24.753Z] Error: Error: Failed to complete negotiation with the server: TypeError: Failed to fetch @ http://127.0.0.1:5221/_framework/blazor.web.69gtqladhm.js:1
+[  272466ms] [INFO] [2026-12-09T21:11:54.893Z] Information: Normalizing '_blazor' to 'http://127.0.0.1:5221/_blazor'. @ http://127.0.0.1:5221/_framework/blazor.web.69gtqladhm.js:1
+[  272472ms] [ERROR] Failed to load resource: net::ERR_NETWORK_ACCESS_DENIED @ http://127.0.0.1:5221/_blazor/negotiate?negotiateVersion=1:1
+[  272472ms] [WARNING] [2026-12-09T21:11:54.900Z] Warning: Error from HTTP request. TypeError: Failed to fetch. @ http://127.0.0.1:5221/_framework/blazor.web.69gtqladhm.js:1
+[  272472ms] [ERROR] [2026-12-09T21:11:54.900Z] Error: Failed to complete negotiation with the server: TypeError: Failed to fetch @ http://127.0.0.1:5221/_framework/blazor.web.69gtqladhm.js:1
+[  272473ms] [ERROR] [2026-12-09T21:11:54.900Z] Error: Failed to start the connection: Error: Failed to complete negotiation with the server: TypeError: Failed to fetch @ http://127.0.0.1:5221/_framework/blazor.web.69gtqladhm.js:1
+[  272473ms] [ERROR] [2026-12-09T21:11:54.900Z] Error: Error: Failed to complete negotiation with the server: TypeError: Failed to fetch @ http://127.0.0.1:5221/_framework/blazor.web.69gtqladhm.js:1
+[  272473ms] [ERROR] [2026-12-09T21:11:54.900Z] Error: Error: Failed to complete negotiation with the server: TypeError: Failed to fetch @ http://127.0.0.1:5221/_framework/blazor.web.69gtqladhm.js:1
+[  302599ms] [INFO] [2026-12-09T21:12:25.026Z] Information: Normalizing '_blazor' to 'http://127.0.0.1:5221/_blazor'. @ http://127.0.0.1:5221/_framework/blazor.web.69gtqladhm.js:1
+[  302601ms] [ERROR] Failed to load resource: net::ERR_NETWORK_ACCESS_DENIED @ http://127.0.0.1:5221/_blazor/negotiate?negotiateVersion=1:1
+[  302602ms] [WARNING] [2026-12-09T21:12:25.029Z] Warning: Error from HTTP request. TypeError: Failed to fetch. @ http://127.0.0.1:5221/_framework/blazor.web.69gtqladhm.js:1
+[  302602ms] [ERROR] [2026-12-09T21:12:25.029Z] Error: Failed to complete negotiation with the server: TypeError: Failed to fetch @ http://127.0.0.1:5221/_framework/blazor.web.69gtqladhm.js:1
+[  302602ms] [ERROR] [2026-12-09T21:12:25.029Z] Error: Failed to start the connection: Error: Failed to complete negotiation with the server: TypeError: Failed to fetch @ http://127.0.0.1:5221/_framework/blazor.web.69gtqladhm.js:1
+[  302602ms] [ERROR] [2026-12-09T21:12:25.029Z] Error: Error: Failed to complete negotiation with the server: TypeError: Failed to fetch @ http://127.0.0.1:5221/_framework/blazor.web.69gtqladhm.js:1
+[  302602ms] [ERROR] [2026-12-09T21:12:25.029Z] Error: Error: Failed to complete negotiation with the server: TypeError: Failed to fetch @ http://127.0.0.1:5221/_framework/blazor.web.69gtqladhm.js:1
+[  332716ms] [INFO] [2026-12-09T21:12:55.143Z] Information: Normalizing '_blazor' to 'http://127.0.0.1:5221/_blazor'. @ http://127.0.0.1:5221/_framework/blazor.web.69gtqladhm.js:1
+[  332719ms] [ERROR] Failed to load resource: net::ERR_NETWORK_ACCESS_DENIED @ http://127.0.0.1:5221/_blazor/negotiate?negotiateVersion=1:1
+[  332719ms] [WARNING] [2026-12-09T21:12:55.146Z] Warning: Error from HTTP request. TypeError: Failed to fetch. @ http://127.0.0.1:5221/_framework/blazor.web.69gtqladhm.js:1
+[  332719ms] [ERROR] [2026-12-09T21:12:55.146Z] Error: Failed to complete negotiation with the server: TypeError: Failed to fetch @ http://127.0.0.1:5221/_framework/blazor.web.69gtqladhm.js:1
+[  332719ms] [ERROR] [2026-12-09T21:12:55.147Z] Error: Failed to start the connection: Error: Failed to complete negotiation with the server: TypeError: Failed to fetch @ http://127.0.0.1:5221/_framework/blazor.web.69gtqladhm.js:1
+[  332719ms] [ERROR] [2026-12-09T21:12:55.147Z] Error: Error: Failed to complete negotiation with the server: TypeError: Failed to fetch @ http://127.0.0.1:5221/_framework/blazor.web.69gtqladhm.js:1
+[  332719ms] [ERROR] [2026-12-09T21:12:55.147Z] Error: Error: Failed to complete negotiation with the server: TypeError: Failed to fetch @ http://127.0.0.1:5221/_framework/blazor.web.69gtqladhm.js:1
+[  362806ms] [INFO] [2026-12-09T21:13:25.233Z] Information: Normalizing '_blazor' to 'http://127.0.0.1:5221/_blazor'. @ http://127.0.0.1:5221/_framework/blazor.web.69gtqladhm.js:1
+[  362809ms] [ERROR] Failed to load resource: net::ERR_NETWORK_ACCESS_DENIED @ http://127.0.0.1:5221/_blazor/negotiate?negotiateVersion=1:1
+[  362809ms] [WARNING] [2026-12-09T21:13:25.236Z] Warning: Error from HTTP request. TypeError: Failed to fetch. @ http://127.0.0.1:5221/_framework/blazor.web.69gtqladhm.js:1
+[  362809ms] [ERROR] [2026-12-09T21:13:25.236Z] Error: Failed to complete negotiation with the server: TypeError: Failed to fetch @ http://127.0.0.1:5221/_framework/blazor.web.69gtqladhm.js:1
+[  362809ms] [ERROR] [2026-12-09T21:13:25.236Z] Error: Failed to start the connection: Error: Failed to complete negotiation with the server: TypeError: Failed to fetch @ http://127.0.0.1:5221/_framework/blazor.web.69gtqladhm.js:1
+[  362809ms] [ERROR] [2026-12-09T21:13:25.236Z] Error: Error: Failed to complete negotiation with the server: TypeError: Failed to fetch @ http://127.0.0.1:5221/_framework/blazor.web.69gtqladhm.js:1
+[  362809ms] [ERROR] [2026-12-09T21:13:25.237Z] Error: Error: Failed to complete negotiation with the server: TypeError: Failed to fetch @ http://127.0.0.1:5221/_framework/blazor.web.69gtqladhm.js:1
+[  392964ms] [INFO] [2026-12-09T21:13:55.391Z] Information: Normalizing '_blazor' to 'http://127.0.0.1:5221/_blazor'. @ http://127.0.0.1:5221/_framework/blazor.web.69gtqladhm.js:1
+[  392966ms] [ERROR] Failed to load resource: net::ERR_NETWORK_ACCESS_DENIED @ http://127.0.0.1:5221/_blazor/negotiate?negotiateVersion=1:1
+[  392966ms] [WARNING] [2026-12-09T21:13:55.394Z] Warning: Error from HTTP request. TypeError: Failed to fetch. @ http://127.0.0.1:5221/_framework/blazor.web.69gtqladhm.js:1
+[  392966ms] [ERROR] [2026-12-09T21:13:55.394Z] Error: Failed to complete negotiation with the server: TypeError: Failed to fetch @ http://127.0.0.1:5221/_framework/blazor.web.69gtqladhm.js:1
+[  392967ms] [ERROR] [2026-12-09T21:13:55.394Z] Error: Failed to start the connection: Error: Failed to complete negotiation with the server: TypeError: Failed to fetch @ http://127.0.0.1:5221/_framework/blazor.web.69gtqladhm.js:1
+[  392967ms] [ERROR] [2026-12-09T21:13:55.394Z] Error: Error: Failed to complete negotiation with the server: TypeError: Failed to fetch @ http://127.0.0.1:5221/_framework/blazor.web.69gtqladhm.js:1
+[  392967ms] [ERROR] [2026-12-09T21:13:55.394Z] Error: Error: Failed to complete negotiation with the server: TypeError: Failed to fetch @ http://127.0.0.1:5221/_framework/blazor.web.69gtqladhm.js:1
+[  423106ms] [INFO] [2026-12-09T21:14:25.533Z] Information: Normalizing '_blazor' to 'http://127.0.0.1:5221/_blazor'. @ http://127.0.0.1:5221/_framework/blazor.web.69gtqladhm.js:1
+[  423108ms] [ERROR] Failed to load resource: net::ERR_NETWORK_ACCESS_DENIED @ http://127.0.0.1:5221/_blazor/negotiate?negotiateVersion=1:1
+[  423109ms] [WARNING] [2026-12-09T21:14:25.536Z] Warning: Error from HTTP request. TypeError: Failed to fetch. @ http://127.0.0.1:5221/_framework/blazor.web.69gtqladhm.js:1
+[  423109ms] [ERROR] [2026-12-09T21:14:25.536Z] Error: Failed to complete negotiation with the server: TypeError: Failed to fetch @ http://127.0.0.1:5221/_framework/blazor.web.69gtqladhm.js:1
+[  423109ms] [ERROR] [2026-12-09T21:14:25.536Z] Error: Failed to start the connection: Error: Failed to complete negotiation with the server: TypeError: Failed to fetch @ http://127.0.0.1:5221/_framework/blazor.web.69gtqladhm.js:1
+[  423109ms] [ERROR] [2026-12-09T21:14:25.536Z] Error: Error: Failed to complete negotiation with the server: TypeError: Failed to fetch @ http://127.0.0.1:5221/_framework/blazor.web.69gtqladhm.js:1
+[  423109ms] [ERROR] [2026-12-09T21:14:25.536Z] Error: Error: Failed to complete negotiation with the server: TypeError: Failed to fetch @ http://127.0.0.1:5221/_framework/blazor.web.69gtqladhm.js:1
+[  453237ms] [INFO] [2026-12-09T21:14:55.664Z] Information: Normalizing '_blazor' to 'http://127.0.0.1:5221/_blazor'. @ http://127.0.0.1:5221/_framework/blazor.web.69gtqladhm.js:1
+[  453240ms] [ERROR] Failed to load resource: net::ERR_NETWORK_ACCESS_DENIED @ http://127.0.0.1:5221/_blazor/negotiate?negotiateVersion=1:1
+[  453240ms] [WARNING] [2026-12-09T21:14:55.667Z] Warning: Error from HTTP request. TypeError: Failed to fetch. @ http://127.0.0.1:5221/_framework/blazor.web.69gtqladhm.js:1
+[  453240ms] [ERROR] [2026-12-09T21:14:55.667Z] Error: Failed to complete negotiation with the server: TypeError: Failed to fetch @ http://127.0.0.1:5221/_framework/blazor.web.69gtqladhm.js:1
+[  453240ms] [ERROR] [2026-12-09T21:14:55.667Z] Error: Failed to start the connection: Error: Failed to complete negotiation with the server: TypeError: Failed to fetch @ http://127.0.0.1:5221/_framework/blazor.web.69gtqladhm.js:1
+[  453240ms] [ERROR] [2026-12-09T21:14:55.668Z] Error: Error: Failed to complete negotiation with the server: TypeError: Failed to fetch @ http://127.0.0.1:5221/_framework/blazor.web.69gtqladhm.js:1
+[  453240ms] [ERROR] [2026-12-09T21:14:55.668Z] Error: Error: Failed to complete negotiation with the server: TypeError: Failed to fetch @ http://127.0.0.1:5221/_framework/blazor.web.69gtqladhm.js:1
+[  483374ms] [INFO] [2026-12-09T21:15:25.802Z] Information: Normalizing '_blazor' to 'http://127.0.0.1:5221/_blazor'. @ http://127.0.0.1:5221/_framework/blazor.web.69gtqladhm.js:1
+[  483377ms] [ERROR] Failed to load resource: net::ERR_NETWORK_ACCESS_DENIED @ http://127.0.0.1:5221/_blazor/negotiate?negotiateVersion=1:1
+[  483377ms] [WARNING] [2026-12-09T21:15:25.804Z] Warning: Error from HTTP request. TypeError: Failed to fetch. @ http://127.0.0.1:5221/_framework/blazor.web.69gtqladhm.js:1
+[  483377ms] [ERROR] [2026-12-09T21:15:25.804Z] Error: Failed to complete negotiation with the server: TypeError: Failed to fetch @ http://127.0.0.1:5221/_framework/blazor.web.69gtqladhm.js:1
+[  483377ms] [ERROR] [2026-12-09T21:15:25.804Z] Error: Failed to start the connection: Error: Failed to complete negotiation with the server: TypeError: Failed to fetch @ http://127.0.0.1:5221/_framework/blazor.web.69gtqladhm.js:1
+[  483377ms] [ERROR] [2026-12-09T21:15:25.805Z] Error: Error: Failed to complete negotiation with the server: TypeError: Failed to fetch @ http://127.0.0.1:5221/_framework/blazor.web.69gtqladhm.js:1
+[  483377ms] [ERROR] [2026-12-09T21:15:25.805Z] Error: Error: Failed to complete negotiation with the server: TypeError: Failed to fetch @ http://127.0.0.1:5221/_framework/blazor.web.69gtqladhm.js:1
+[ 8161390ms] [INFO] [2026-12-09T23:23:23.816Z] Information: Normalizing '_blazor' to 'http://127.0.0.1:5221/_blazor'. @ http://127.0.0.1:5221/_framework/blazor.web.69gtqladhm.js:1
+[ 8161400ms] [ERROR] Failed to load resource: net::ERR_CONNECTION_REFUSED @ http://127.0.0.1:5221/_blazor/negotiate?negotiateVersion=1:1
+[ 8161400ms] [WARNING] [2026-12-09T23:23:23.828Z] Warning: Error from HTTP request. TypeError: Failed to fetch. @ http://127.0.0.1:5221/_framework/blazor.web.69gtqladhm.js:1
+[ 8161401ms] [ERROR] [2026-12-09T23:23:23.828Z] Error: Failed to complete negotiation with the server: TypeError: Failed to fetch @ http://127.0.0.1:5221/_framework/blazor.web.69gtqladhm.js:1
+[ 8161401ms] [ERROR] [2026-12-09T23:23:23.829Z] Error: Failed to start the connection: Error: Failed to complete negotiation with the server: TypeError: Failed to fetch @ http://127.0.0.1:5221/_framework/blazor.web.69gtqladhm.js:1
+[ 8161402ms] [ERROR] [2026-12-09T23:23:23.829Z] Error: Error: Failed to complete negotiation with the server: TypeError: Failed to fetch @ http://127.0.0.1:5221/_framework/blazor.web.69gtqladhm.js:1

@@ -1,0 +1,2 @@
+[     115ms] [INFO] [2026-12-09T21:07:07.799Z] Information: Normalizing '_blazor' to 'http://127.0.0.1:5221/_blazor'. @ http://127.0.0.1:5221/_framework/blazor.web.69gtqladhm.js:1
+[     161ms] [INFO] [2026-12-09T21:07:07.846Z] Information: WebSocket connected to ws://127.0.0.1:5221/_blazor?id=n8wtiErZgFccCn33_Ykhlg. @ http://127.0.0.1:5221/_framework/blazor.web.69gtqladhm.js:1

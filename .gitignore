@@ -1,0 +1,11 @@
+.env.local
+.vs/
+**/bin/
+**/obj/
+src/SaresErp.Web/Data/app.db
+src/SaresErp.Web/Data/app.db-shm
+src/SaresErp.Web/Data/app.db-wal
+src/SaresErp.Web/App_Data/
+src/SaresErp.Web/Properties/PublishProfiles/
+*.user
+*.suo

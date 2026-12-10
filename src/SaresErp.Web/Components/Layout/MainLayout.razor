@@ -1,0 +1,127 @@
+﻿@inherits LayoutComponentBase
+@using Microsoft.AspNetCore.Components.Authorization
+@using Microsoft.AspNetCore.Identity
+@using System.Security.Claims
+@using SaresErp.Data
+
+<AuthorizeView>
+    <Authorized Context="auth">
+        <div class="app-shell">
+            <aside class="sidebar">
+                <a class="brand" href="/">
+                    <span class="brand-mark">S</span>
+                    <span class="brand-copy"><strong>SARES</strong><small>ERP · LOGÍSTICA</small></span>
+                </a>
+                <div class="workspace-label">ESPAÇO DE TRABALHO</div>
+                <nav class="side-nav" aria-label="Navegação principal">
+                    <NavLink href="/" Match="NavLinkMatch.All" class="side-link">
+                        <span class="nav-icon">⌂</span><span>Painel geral</span>
+                    </NavLink>
+                    <div class="nav-group-label">DIRECÇÃO</div>
+                    <NavLink href="/workspace/direcao" class="side-link"><span class="nav-icon">⌁</span><span>Direcção</span></NavLink>
+                    <div class="nav-group-label">OPERAÇÕES</div>
+                    <NavLink href="/workspace/painel-operacoes" class="side-link"><span class="nav-icon">▤</span><span>Painel operações</span></NavLink>
+                    <NavLink href="/workspace/transportes" class="side-link"><span class="nav-icon">↗</span><span>Transportes</span><span class="nav-count">@OpenFreights</span></NavLink>
+                    <NavLink href="/workspace/rotas" class="side-link"><span class="nav-icon">⌁</span><span>Rotas e tarifas</span></NavLink>
+                    <NavLink href="/workspace/resumo-motoristas" class="side-link"><span class="nav-icon">▤</span><span>Resumo motorista</span></NavLink>
+                    <NavLink href="/workspace/liquidacoes" class="side-link"><span class="nav-icon">◇</span><span>Liquidações TRP</span></NavLink>
+                    <NavLink href="/workspace/frota" class="side-link"><span class="nav-icon">▱</span><span>Frota</span></NavLink>
+                    <NavLink href="/workspace/painel-frota" class="side-link"><span class="nav-icon">▤</span><span>Painel frota</span></NavLink>
+                    <NavLink href="/workspace/armazem" class="side-link"><span class="nav-icon">▦</span><span>Armazém</span></NavLink>
+                    <NavLink href="/workspace/manutencao" class="side-link"><span class="nav-icon">⚙</span><span>Manutenção</span></NavLink>
+                    <NavLink href="/workspace/combustivel" class="side-link"><span class="nav-icon">◉</span><span>Combustível</span></NavLink>
+                    <div class="nav-group-label">EMPRESA</div>
+                    <NavLink href="/workspace/painel-clientes" class="side-link"><span class="nav-icon">▤</span><span>Painel clientes</span></NavLink>
+                    <NavLink href="/workspace/crm" class="side-link"><span class="nav-icon">◌</span><span>Clientes</span></NavLink>
+                    <NavLink href="/workspace/rh" class="side-link"><span class="nav-icon">♙</span><span>Recursos humanos</span></NavLink>
+                    <NavLink href="/workspace/presencas" class="side-link"><span class="nav-icon">◷</span><span>Horas & presenças</span></NavLink>
+                    <NavLink href="/workspace/salarios" class="side-link"><span class="nav-icon">Kz</span><span>Salários & folha</span></NavLink>
+                    <NavLink href="/workspace/subsidios" class="side-link"><span class="nav-icon">＋</span><span>Subsídios</span></NavLink>
+                    <NavLink href="/workspace/ferias" class="side-link"><span class="nav-icon">☀</span><span>Férias</span></NavLink>
+                    <NavLink href="/workspace/descontos" class="side-link"><span class="nav-icon">−</span><span>Descontos</span></NavLink>
+                    <NavLink href="/workspace/compras" class="side-link"><span class="nav-icon">⌑</span><span>Compras</span></NavLink>
+                    <NavLink href="/workspace/fornecedores" class="side-link"><span class="nav-icon">◇</span><span>Fornecedores</span></NavLink>
+                    <NavLink href="/workspace/pagamentos-fornecedores" class="side-link"><span class="nav-icon">Kz</span><span>Pagamentos fornecedores</span></NavLink>
+                    <NavLink href="/workspace/subcontratados" class="side-link"><span class="nav-icon">↔</span><span>Subcontratados</span></NavLink>
+                    <NavLink href="/workspace/painel-financas" class="side-link"><span class="nav-icon">▤</span><span>Painel finanças</span></NavLink>
+                    <NavLink href="/workspace/financas" class="side-link"><span class="nav-icon">◇</span><span>Finanças</span></NavLink>
+                    <NavLink href="/workspace/contabilidade" class="side-link"><span class="nav-icon">≋</span><span>Contabilidade</span></NavLink>
+                    <NavLink href="/workspace/documentos" class="side-link"><span class="nav-icon">▤</span><span>Documentos</span></NavLink>
+                    <NavLink href="/workspace/alertas" class="side-link"><span class="nav-icon">!</span><span>Alertas de validade</span><span class="nav-count">@AlertCount</span></NavLink>
+                    <div class="nav-group-label">ADMINISTRAÇÃO</div>
+                    <NavLink href="/workspace/auditoria" class="side-link"><span class="nav-icon">◷</span><span>Histórico de actividade</span></NavLink>
+                    @if (CanManageUsers)
+                    {
+                        <NavLink href="/workspace/utilizadores" class="side-link"><span class="nav-icon">♙</span><span>Utilizadores</span></NavLink>
+                    }
+                </nav>
+                <div class="sidebar-bottom">
+                    <div class="support-card"><span class="support-dot"></span><div><strong>Sistema operacional</strong><small>Dados protegidos por empresa</small></div></div>
+                    <div class="user-card">
+                        <span class="avatar">@Initials(auth.User.Identity?.Name)</span>
+                        <span class="user-copy"><strong>@auth.User.Identity?.Name</strong><small>Utilizador autenticado</small></span>
+                        <form action="Account/Logout" method="post">
+                            <AntiforgeryToken />
+                            <input type="hidden" name="ReturnUrl" value="/" />
+                            <button class="logout-button" type="submit" title="Terminar sessão" aria-label="Terminar sessão">↪</button>
+                        </form>
+                    </div>
+                </div>
+            </aside>
+            <main class="main-area">
+                <header class="topbar">
+                    <div class="breadcrumb"><span>Empresa</span><span class="crumb-separator">/</span><strong>SARES-ERP</strong></div>
+                    <div class="topbar-actions">
+                        <span class="today">@DateTime.Now.ToString("dddd, d MMMM yyyy", CultureInfo.GetCultureInfo("pt-PT"))</span>
+                        <span class="topbar-divider"></span>
+                        <NavLink class="account-link" href="Account/Manage" title="A minha conta"><span class="avatar avatar-small">@Initials(auth.User.Identity?.Name)</span></NavLink>
+                    </div>
+                </header>
+                <section class="page-content">@Body</section>
+                <footer class="app-footer"><span>SARES-ERP · Plataforma integrada de gestão</span><span>Angola <i class="footer-dot"></i> @DateTime.Now.Year</span></footer>
+            </main>
+        </div>
+    </Authorized>
+    <NotAuthorized>
+        <main class="auth-shell">@Body</main>
+    </NotAuthorized>
+</AuthorizeView>
+
+<div id="blazor-error-ui" data-nosnippet>
+    Ocorreu um erro inesperado. <a href="." class="reload">Recarregar</a>
+    <button class="dismiss" aria-label="Fechar">×</button>
+</div>
+
+@code {
+    [Inject] private ErpService ErpService { get; set; } = default!;
+    [Inject] private NavigationManager NavigationManager { get; set; } = default!;
+    [Inject] private AuthenticationStateProvider AuthenticationStateProvider { get; set; } = default!;
+    private int OpenFreights { get; set; }
+    private int AlertCount { get; set; }
+    private bool CanManageUsers { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        var state = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+        if (state.User.Identity?.IsAuthenticated != true)
+            return;
+        try
+        {
+            OpenFreights = (await ErpService.GetDashboardAsync()).OpenFreights;
+            AlertCount = (await ErpService.GetExpiryAlertsAsync()).Count;
+            CanManageUsers = await ErpService.CanManageUsersAsync();
+        }
+        catch (ErpValidationException)
+        {
+            NavigationManager.NavigateTo("/Account/Register", replace: true);
+        }
+    }
+
+    private static string Initials(string? email)
+    {
+        if (string.IsNullOrWhiteSpace(email))
+            return "SA";
+        var name = email.Split('@')[0].Split(['.', '-', '_'], StringSplitOptions.RemoveEmptyEntries);
+        return string.Concat(name.Take(2).Select(part => char.ToUpperInvariant(part[0])));
+    }
+}

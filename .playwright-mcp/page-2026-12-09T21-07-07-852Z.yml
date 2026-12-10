@@ -1,0 +1,150 @@
+- generic [ref=f21e2]:
+  - complementary [ref=f21e3]:
+    - link "S SARES ERP · LOGÍSTICA" [ref=f21e4] [cursor=pointer]:
+      - /url: /
+      - generic [ref=f21e5]: S
+      - generic [ref=f21e6]:
+        - strong [ref=f21e7]: SARES
+        - generic [ref=f21e8]: ERP · LOGÍSTICA
+    - generic [ref=f21e9]: ESPAÇO DE TRABALHO
+    - navigation "Navegação principal" [ref=f21e10]:
+      - link "⌂ Painel geral" [ref=f21e11] [cursor=pointer]:
+        - /url: /
+        - generic [ref=f21e12]: ⌂
+        - generic [ref=f21e13]: Painel geral
+      - generic [ref=f21e14]: OPERAÇÕES
+      - link "↗ Transportes 0" [ref=f21e15] [cursor=pointer]:
+        - /url: /workspace/transportes
+        - generic [ref=f21e16]: ↗
+        - generic [ref=f21e17]: Transportes
+        - generic [ref=f21e18]: "0"
+      - link "⌁ Rotas e tarifas" [ref=f21e19] [cursor=pointer]:
+        - /url: /workspace/rotas
+        - generic [ref=f21e20]: ⌁
+        - generic [ref=f21e21]: Rotas e tarifas
+      - link "▤ Resumo motorista" [ref=f21e22] [cursor=pointer]:
+        - /url: /workspace/resumo-motoristas
+        - generic [ref=f21e23]: ▤
+        - generic [ref=f21e24]: Resumo motorista
+      - link "◇ Liquidações TRP" [ref=f21e25] [cursor=pointer]:
+        - /url: /workspace/liquidacoes
+        - generic [ref=f21e26]: ◇
+        - generic [ref=f21e27]: Liquidações TRP
+      - link "▱ Frota" [ref=f21e28] [cursor=pointer]:
+        - /url: /workspace/frota
+        - generic [ref=f21e29]: ▱
+        - generic [ref=f21e30]: Frota
+      - link "▦ Armazém" [ref=f21e31] [cursor=pointer]:
+        - /url: /workspace/armazem
+        - generic [ref=f21e32]: ▦
+        - generic [ref=f21e33]: Armazém
+      - link "⚙ Manutenção" [ref=f21e34] [cursor=pointer]:
+        - /url: /workspace/manutencao
+        - generic [ref=f21e35]: ⚙
+        - generic [ref=f21e36]: Manutenção
+      - link "◉ Combustível" [ref=f21e37] [cursor=pointer]:
+        - /url: /workspace/combustivel
+        - generic [ref=f21e38]: ◉
+        - generic [ref=f21e39]: Combustível
+      - generic [ref=f21e40]: EMPRESA
+      - link "◌ Clientes" [ref=f21e41] [cursor=pointer]:
+        - /url: /workspace/crm
+        - generic [ref=f21e42]: ◌
+        - generic [ref=f21e43]: Clientes
+      - link "♙ Recursos humanos" [ref=f21e44] [cursor=pointer]:
+        - /url: /workspace/rh
+        - generic [ref=f21e45]: ♙
+        - generic [ref=f21e46]: Recursos humanos
+      - link "⌑ Compras" [ref=f21e47] [cursor=pointer]:
+        - /url: /workspace/compras
+        - generic [ref=f21e48]: ⌑
+        - generic [ref=f21e49]: Compras
+      - link "◇ Finanças" [ref=f21e50] [cursor=pointer]:
+        - /url: /workspace/financas
+        - generic [ref=f21e51]: ◇
+        - generic [ref=f21e52]: Finanças
+      - link "≋ Contabilidade" [ref=f21e53] [cursor=pointer]:
+        - /url: /workspace/contabilidade
+        - generic [ref=f21e54]: ≋
+        - generic [ref=f21e55]: Contabilidade
+      - link "▤ Documentos" [ref=f21e56] [cursor=pointer]:
+        - /url: /workspace/documentos
+        - generic [ref=f21e57]: ▤
+        - generic [ref=f21e58]: Documentos
+      - link "! Alertas de validade 0" [ref=f21e59] [cursor=pointer]:
+        - /url: /workspace/alertas
+        - generic [ref=f21e60]: "!"
+        - generic [ref=f21e61]: Alertas de validade
+        - generic [ref=f21e62]: "0"
+      - generic [ref=f21e63]: ADMINISTRAÇÃO
+      - link "◷ Histórico de actividade" [ref=f21e64] [cursor=pointer]:
+        - /url: /workspace/auditoria
+        - generic [ref=f21e65]: ◷
+        - generic [ref=f21e66]: Histórico de actividade
+      - link "♙ Utilizadores" [ref=f21e67] [cursor=pointer]:
+        - /url: /workspace/utilizadores
+        - generic [ref=f21e68]: ♙
+        - generic [ref=f21e69]: Utilizadores
+    - generic [ref=f21e70]:
+      - generic [ref=f21e73]:
+        - strong [ref=f21e74]: Sistema operacional
+        - generic [ref=f21e75]: Dados protegidos por empresa
+      - generic [ref=f21e76]:
+        - generic [ref=f21e77]: A
+        - generic [ref=f21e78]:
+          - strong [ref=f21e79]: admin@exemple.test
+          - generic [ref=f21e80]: Utilizador autenticado
+        - button "Terminar sessão" [ref=f21e82] [cursor=pointer]: ↪
+  - main [ref=f21e83]:
+    - generic [ref=f21e84]:
+      - generic [ref=f21e85]:
+        - generic [ref=f21e86]: Empresa
+        - generic [ref=f21e87]: /
+        - strong [ref=f21e88]: SARES-ERP
+      - generic [ref=f21e89]:
+        - generic [ref=f21e90]: quarta-feira, 9 dezembro 2026
+        - link "A" [ref=f21e92] [cursor=pointer]:
+          - /url: Account/Manage
+    - generic [ref=f21e94]:
+      - generic [ref=f21e95]:
+        - generic [ref=f21e96]:
+          - generic [ref=f21e97]:
+            - generic [ref=f21e98]: SARES-ERP
+            - generic [ref=f21e99]: /
+            - text: PESSOAS
+          - heading "Recursos humanos" [level=1] [ref=f21e100]
+          - paragraph [ref=f21e101]: Trabalhadores e motoristas numa área consolidada, sem regras laborais pré-configuradas.
+        - generic [ref=f21e102]:
+          - button "Novo motorista ＋" [ref=f21e103] [cursor=pointer]:
+            - text: Novo motorista
+            - generic [ref=f21e104]: ＋
+          - button "Novo trabalhador ＋" [ref=f21e105] [cursor=pointer]:
+            - text: Novo trabalhador
+            - generic [ref=f21e106]: ＋
+      - generic [ref=f21e107]:
+        - generic [ref=f21e108]:
+          - generic [ref=f21e109]: ⌕
+          - textbox "Pesquisar registos" [ref=f21e110]:
+            - /placeholder: Pesquisar nesta área…
+        - generic [ref=f21e111]: 0 registo(s)
+      - generic [ref=f21e113]:
+        - generic [ref=f21e114]:
+          - generic [ref=f21e115]:
+            - text: PESSOAS
+            - heading "Trabalhadores" [level=2] [ref=f21e116]
+          - generic [ref=f21e117]: DADOS SALARIAIS NÃO CONFIGURADOS
+        - generic [ref=f21e118]:
+          - generic [ref=f21e119]: ↗
+          - strong [ref=f21e120]: Sem trabalhadores cadastrados
+          - paragraph [ref=f21e121]: Registe os trabalhadores. Os motoristas internos podem ser ligados a este registo partilhado.
+      - generic [ref=f21e122]:
+        - generic [ref=f21e124]:
+          - text: DISPONIBILIDADE OPERACIONAL
+          - heading "Motoristas" [level=2] [ref=f21e125]
+        - generic [ref=f21e126]: Os motoristas internos e prestadores externos são seleccionados neste mesmo cadastro.
+      - generic [ref=f21e127]:
+        - generic [ref=f21e128]: i
+        - generic [ref=f21e129]: Não são embutidas fórmulas legais de processamento salarial. O registo de motoristas usa a mesma pessoa que o RH quando interno.
+    - generic [ref=f21e130]:
+      - generic [ref=f21e131]: SARES-ERP · Plataforma integrada de gestão
+      - generic [ref=f21e132]: Angola 2026
